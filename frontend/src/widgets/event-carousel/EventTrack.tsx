@@ -20,7 +20,10 @@ export function EventTrack({ events }: { events: EventCardData[] }) {
   const gesture = useRef<{ id: number; x: number; y: number; step: number; axis?: "x" | "y" } | null>(null);
   const count = events.length;
   const indexAt = (slot: number) => ((slot % count) + count) % count;
-  const offsets = count === 1 ? [0] : [-3, -2, -1, 0, 1, 2, 3];
+  // Every event contributes to the shared grid row height, even when it is offscreen.
+  // Short lists repeat to fill the three neighboring positions on either side.
+  const slotCount = count === 1 ? 1 : Math.max(7, count);
+  const offsets = Array.from({ length: slotCount }, (_, index) => index - Math.floor(slotCount / 2));
 
   function startDrag(e: PointerEvent<HTMLDivElement>) {
     if (count < 2 || !e.isPrimary || e.button !== 0) return;

@@ -12,7 +12,7 @@ def env_list(name, default):
 
 # Docker probes the API over IPv4 loopback even when public hostnames change.
 ALLOWED_HOSTS = ["127.0.0.1", *env_list("DJANGO_ALLOWED_HOSTS", "localhost")]
-CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:3000")
+CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
 CORS_URLS_REGEX = r"^/api/"
 
 ROOT_URLCONF = "config.urls"
