@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "corsheaders",
+    "events",
 ]
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",

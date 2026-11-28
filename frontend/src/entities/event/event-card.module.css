@@ -1,0 +1,32 @@
+.card {
+  --ink: #23255d;
+  --paper: #dfe1fc;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 350px;
+  padding: clamp(18px, 2.1vw, 30px);
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--ink) 21%, var(--paper));
+  border-radius: 12px;
+}
+.iris { --ink: #2d255c; --paper: #e1ddfb; }
+.pine { --ink: #123f39; --paper: #d4e9da; }
+.earth { --ink: #512c24; --paper: #f3ddd0; }
+.ocean { --ink: #16365b; --paper: #d3e4f8; }
+.kicker, .statuses { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.kicker {
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 27%, transparent);
+  font-size: 13px;
+}
+.heading { margin: 28px 0; }
+.heading p { margin: 0 0 9px; font-size: 13px; }
+.heading h3 { font-size: clamp(24px, 2.4vw, 36px); font-weight: 500; letter-spacing: -.045em; line-height: 1.08; margin: 0; }
+.details { margin-top: auto; line-height: 1.5; font-size: 14px; }
+.details p { margin: 2px 0; }
+.statuses { margin-top: 16px; font-size: 12px; line-height: 1.35; }
+.statuses span { padding: 4px 8px; border-radius: 20px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); }

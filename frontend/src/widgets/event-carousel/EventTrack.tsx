@@ -1,0 +1,76 @@
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { EventCard } from "../../entities/event/EventCard";
+import type { EventCardData } from "../../entities/event/model";
+import styles from "./carousel.module.css";
+
+function slotStyle(offset: number): CSSProperties {
+  const distance = Math.abs(offset);
+  const near = Math.min(1, distance);
+  const side = Math.sign(offset);
+  const x = `calc(var(--near-step) * ${side * near} + ${side * Math.max(0, distance - 1) * 44}%)`;
+  return {
+    transform: `translateX(${x}) perspective(1050px) rotateY(${-side * near * 58}deg) scale(${1 - near * .13})`,
+    zIndex: Math.round(100 - distance * 10),
+  };
+}
+
+export function EventTrack({ events }: { events: EventCardData[] }) {
+  const [position, setPosition] = useState(0);
+  const [drag, setDrag] = useState(0);
+  const gesture = useRef<{ id: number; x: number; y: number; step: number; axis?: "x" | "y" } | null>(null);
+  const count = events.length;
+  const indexAt = (slot: number) => ((slot % count) + count) % count;
+  const offsets = count === 1 ? [0] : [-3, -2, -1, 0, 1, 2, 3];
+
+  function startDrag(e: PointerEvent<HTMLDivElement>) {
+    if (count < 2 || !e.isPrimary || e.button !== 0) return;
+    const card = e.currentTarget.firstElementChild as HTMLElement;
+    const spacing = parseFloat(getComputedStyle(card).getPropertyValue("--near-step")) / 100;
+    gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY, step: card.offsetWidth * spacing };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function followPointer(e: PointerEvent<HTMLDivElement>) {
+    const start = gesture.current;
+    if (!start || start.id !== e.pointerId) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (!start.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 5) {
+      start.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    }
+    if (start.axis === "x") setDrag(Math.max(-1, Math.min(1, dx / start.step)));
+  }
+
+  function finishDrag(e: PointerEvent<HTMLDivElement>, cancelled = false) {
+    const start = gesture.current;
+    if (!start || start.id !== e.pointerId) return;
+    gesture.current = null;
+    const dx = e.clientX - start.x;
+    if (!cancelled && start.axis === "x" && Math.abs(dx) >= start.step * .18) {
+      setPosition(p => p - Math.sign(dx));
+    }
+    setDrag(0);
+  }
+
+  return (
+    <>
+      <div className={styles.stage} data-scrollable={count > 1} data-dragging={drag !== 0}
+        onPointerDown={startDrag} onPointerMove={followPointer} onPointerUp={e => finishDrag(e)}
+        onPointerCancel={e => finishDrag(e, true)} onLostPointerCapture={e => finishDrag(e, true)}>
+        {offsets.map(offset => {
+          const slot = position + offset;
+          return (
+            <div key={slot} aria-hidden={offset !== 0} className={styles.slot} style={slotStyle(offset + drag)}>
+              <EventCard event={events[indexAt(slot)]} />
+            </div>
+          );
+        })}
+      </div>
+      {count > 1 && <div className={styles.controls}>
+        <button type="button" aria-label="Предыдущее мероприятие" onClick={() => setPosition(p => p - 1)}>←</button>
+        <span aria-live="polite" aria-atomic="true">{String(indexAt(position) + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>
+        <button type="button" aria-label="Следующее мероприятие" onClick={() => setPosition(p => p + 1)}>→</button>
+      </div>}
+    </>
+  );
+}

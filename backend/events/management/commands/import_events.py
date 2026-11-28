@@ -1,0 +1,117 @@
+import csv
+import sys
+from collections import Counter
+from contextlib import nullcontext
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from django.core.exceptions import ValidationError
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+
+from events.models import Event
+
+
+COLUMNS = (
+    "id title direction event_type start_at_msk end_at_msk format city venue_demo "
+    "audience access price_type event_status registration_status registration_deadline "
+    "short_description description program_demo source_url registration_url is_demo"
+).split()
+FIELD_NAMES = {
+    "id": "source_id",
+    "start_at_msk": "starts_at",
+    "end_at_msk": "ends_at",
+    "venue_demo": "venue",
+}
+MOSCOW = ZoneInfo("Europe/Moscow")
+
+
+def check_header(header):
+    missing = set(COLUMNS) - set(header)
+    repeated = [key for key, count in Counter(header).items() if count > 1]
+    if missing or repeated:
+        raise CommandError(f"Строка 1, проверьте заголовки: {', '.join(sorted(missing) + repeated)}.")
+
+
+def parse_event(row, line):
+    if None in row:
+        raise CommandError(f"Строка {line}: лишние значения после последнего поля.")
+    for key in COLUMNS:
+        if row[key] is None:
+            raise CommandError(f"Строка {line}, поле {key}: значение отсутствует.")
+        if "\x00" in row[key]:
+            raise CommandError(f"Строка {line}, поле {key}: недопустимый нулевой символ.")
+    values = {FIELD_NAMES.get(key, key): row[key].strip() for key in COLUMNS}
+    for key in ("start_at_msk", "end_at_msk"):
+        try:
+            values[FIELD_NAMES[key]] = datetime.strptime(row[key].strip(), "%Y-%m-%d %H:%M").replace(tzinfo=MOSCOW)
+        except ValueError as exc:
+            raise CommandError(f"Строка {line}, поле {key}: ожидается ГГГГ-ММ-ДД ЧЧ:ММ.") from exc
+    flag = values["is_demo"].lower()
+    if flag not in ("true", "false"):
+        raise CommandError(f"Строка {line}, поле is_demo: ожидается true или false.")
+    values["is_demo"] = flag == "true"
+    values["registration_deadline"] = values["registration_deadline"] or None
+    event = Event(**values)
+    try:
+        event.full_clean(validate_unique=False, validate_constraints=False)
+    except ValidationError as exc:
+        source_names = {field: column for column, field in FIELD_NAMES.items()}
+        details = ", ".join(
+            f"{source_names.get(field, field)}: {', '.join(errors)}"
+            for field, errors in exc.message_dict.items()
+        )
+        raise CommandError(f"Строка {line}, {details}") from exc
+    return event
+
+
+def read_events(stream):
+    reader = csv.DictReader(stream, strict=True)
+    try:
+        header = reader.fieldnames or []
+        if header:
+            header[0] = header[0].removeprefix("\ufeff")
+        check_header(header)
+        events = {}
+        for row in reader:
+            event = parse_event(row, reader.line_num)
+            if event.pk in events:
+                raise CommandError(f"Строка {reader.line_num}, поле id: повтор {event.pk}.")
+            events[event.pk] = event
+        return events
+    except csv.Error as exc:
+        raise CommandError(f"Ошибка CSV около строки {reader.line_num + 1}: {exc}") from exc
+
+
+@transaction.atomic
+def save_events(events):
+    created = updated = 0
+    for source_id in sorted(events):
+        event = events[source_id]
+        values = {field.name: getattr(event, field.name) for field in Event._meta.fields if not field.primary_key}
+        stored, is_new = Event.objects.select_for_update().get_or_create(pk=source_id, defaults=values)
+        if is_new:
+            created += 1
+        else:
+            changed = {key: value for key, value in values.items() if getattr(stored, key) != value}
+            if changed:
+                Event.objects.filter(pk=source_id).update(**changed)
+                updated += 1
+    return created, updated
+
+
+class Command(BaseCommand):
+    help = "Импорт мероприятий из CSV (UTF-8). Передайте путь или - для чтения из stdin."
+
+    def add_arguments(self, parser):
+        parser.add_argument("path", help="Путь к файлу или - для стандартного ввода.")
+
+    def handle(self, *args, path, **options):
+        try:
+            source = nullcontext(sys.stdin) if path == "-" else open(path, encoding="utf-8-sig", newline="")
+            with source as stream:
+                events = read_events(stream)
+        except (OSError, UnicodeError) as exc:
+            raise CommandError(f"Не удалось прочитать CSV: {exc}") from exc
+        created, updated = save_events(events)
+        self.stdout.write(f"Обработано: {len(events)}, создано: {created}, обновлено: {updated}.")

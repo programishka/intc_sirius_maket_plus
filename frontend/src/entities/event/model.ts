@@ -1,0 +1,13 @@
+export interface EventCardData {
+  id: string;
+  title: string;
+  direction: string;
+  event_type: string;
+  starts_at: string;
+  ends_at: string;
+  format: "Офлайн" | "Онлайн" | "Гибрид";
+  city: string;
+  venue: string;
+  event_status: "Запланировано" | "Перенесено" | "Завершено" | "Отменено";
+  registration_status: "Открыта" | "Закрыта" | "Скоро";
+}
