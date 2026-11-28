@@ -1,0 +1,3 @@
+# Зависимости интерфейса очереди OpenSpec (make openspec_tui) — только для рабочей машины.
+# Серверный requirements.txt их не содержит: ./venv/bin/pip install -r openspec/queue_mode/requirements.txt
+textual==8.2.8

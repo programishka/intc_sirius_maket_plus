@@ -1,0 +1,4 @@
+status: draft     # draft | ready | in_progress | failed | postponed | cancelled
+priority: 100     # меньше — раньше
+depends_on: []    # id changes, которые должны быть в архиве до начала работы
+group: <имя>      # только для частей одного изменения (один MR); иначе строку удалить
