@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
 from django.db import OperationalError
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 
 
 class HealthTests(SimpleTestCase):
@@ -20,6 +20,7 @@ class HealthTests(SimpleTestCase):
         self.assertEqual(response.json(), {"status": "unavailable"})
 
 
+@override_settings(CORS_ALLOWED_ORIGINS=["http://localhost:3000"])
 class CorsTests(SimpleTestCase):
     @patch("config.views.connection")
     def test_origins_on_preflight_and_actual_response(self, database):

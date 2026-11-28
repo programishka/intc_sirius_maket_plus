@@ -33,7 +33,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-sirius}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sirius-local}
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-sirius-development-only}
-      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
     ports:
       - "127.0.0.1:8000:8000"
