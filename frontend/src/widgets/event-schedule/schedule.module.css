@@ -1,0 +1,32 @@
+.schedule {
+  position: relative;
+  padding-block: clamp(28px, 4vw, 68px);
+  background: #fff;
+  box-shadow: 0 0 0 100vmax #fff;
+  clip-path: inset(0 -100vmax);
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) repeat(3, minmax(0, 1fr));
+  column-gap: clamp(16px, 2.1vw, 36px);
+  padding-bottom: clamp(44px, 6vw, 92px);
+}
+.row:last-child { padding-bottom: 0; }
+.rowDate, .mobileDate {
+  position: sticky;
+  top: 16px;
+  align-self: start;
+  font-size: clamp(36px, 4.6vw, 76px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.05em;
+  color: #101010;
+  font-variant-numeric: tabular-nums;
+}
+.mobileDate { display: none; }
+@media (max-width: 860px) {
+  .row { display: block; padding-bottom: 0; }
+  .rowDate { display: none; }
+  .entry { width: min(100%, 320px); margin-inline: auto; padding-bottom: 40px; }
+  .mobileDate { display: block; top: 0; z-index: 1; background: #fff; padding: 10px 0; }
+}

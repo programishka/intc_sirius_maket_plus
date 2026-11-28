@@ -1,0 +1,23 @@
+.card { width: 100%; max-width: 320px; color: #161616; overflow-wrap: anywhere; font-size: 13px; line-height: 1.4; }
+.cover {
+  aspect-ratio: 0.94;
+  background: #dadada;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+}
+.cover > :last-child { text-align: right; }
+.direction, .audience { border-radius: 1em; padding: 2px 8px; line-height: 1.25; }
+.direction { background: #fff; }
+.audience { background: #eee; }
+.meta { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 9px 0 4px; font-size: 12px; }
+.meta time { display: inline-flex; gap: 8px; }
+.card h3 { font-size: clamp(20px, 1.55vw, 25px); font-weight: 450; line-height: 1.16; letter-spacing: -.025em; margin: 0 0 6px; }
+.card dl { margin: 0; }
+.card dl > div { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 10px; margin-top: 4px; }
+.card dd { margin: 0; text-align: right; }
+.moved { color: #91392b; margin: 3px 0; }
+.card a { display: inline-block; color: inherit; background: #e6e6e6; border-radius: 1em; padding: 3px 12px; margin-top: 12px; text-decoration: none; }
+.card a:hover { text-decoration: underline; }

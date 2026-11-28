@@ -10,4 +10,9 @@ export interface EventCardData {
   venue: string;
   event_status: "Запланировано" | "Перенесено" | "Завершено" | "Отменено";
   registration_status: "Открыта" | "Закрыта" | "Скоро";
+  audience: string;
+  access: string;
+  price_type: string;
+  registration_deadline: string | null;
+  registration_url: string;
 }

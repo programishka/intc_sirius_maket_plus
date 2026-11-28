@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Connection } from "./connection";
-import { EventCarousel } from "../widgets/event-carousel/EventCarousel";
+import { EventProgram } from "./EventProgram";
 
 export default function Home() {
   return (
@@ -29,7 +29,7 @@ export default function Home() {
           </div>
         </div>
       </div>
-      <EventCarousel />
+      <EventProgram />
     </main>
   );
 }
