@@ -1,0 +1,47 @@
+.content {
+  z-index: 20;
+  max-width: var(--radix-popover-content-available-width);
+  max-height: var(--radix-popover-content-available-height);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid #ccd1cc;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 6px 24px #1e282c24;
+}
+
+.content .calendar {
+  --rdp-accent-color: #234dd0;
+  --rdp-accent-background-color: #edf1ff;
+  --rdp-day-width: clamp(34px, 11vw, 44px);
+  --rdp-day-height: var(--rdp-day-width);
+  --rdp-day_button-width: calc(var(--rdp-day-width) - 2px);
+  --rdp-day_button-height: var(--rdp-day_button-width);
+  --rdp-day_button-border-radius: 5px;
+  font-size: 14px;
+}
+
+.calendar button:focus-visible {
+  outline-offset: -2px;
+}
+
+.calendar :is(:global(.rdp-range_start), :global(.rdp-range_end)) button:hover:not(:disabled) {
+  color: var(--rdp-range_start-color);
+}
+
+.calendar :is(:global(.rdp-range_start), :global(.rdp-range_end)) button:focus-visible {
+  outline-color: var(--rdp-range_start-color);
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #ccd1cc;
+}
+
+.actions button:disabled {
+  cursor: default;
+}

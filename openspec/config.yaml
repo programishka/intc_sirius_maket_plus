@@ -26,6 +26,7 @@ context: |
   Language: ru
   All artifacts must be written in ru.
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Для интерактивных компонентов используй Radix Primitives, для календарей — DayPicker. Правила фронтенда описаны в frontend/AGENTS.md.
   Предпочитай небольшие, связные изменения в рамках одной задачи.
   Сохраняй существующие границы модулей и публичные контракты.
   Не расширяй область задачи без явного обоснования.
