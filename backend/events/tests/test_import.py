@@ -23,9 +23,9 @@ def event_row(source_id="01", **overrides):
     return row | overrides
 
 
-def csv_text(*rows):
+def csv_text(*rows, quoting=csv.QUOTE_MINIMAL):
     out = StringIO(newline="")
-    writer = csv.DictWriter(out, fieldnames=COLUMNS)
+    writer = csv.DictWriter(out, fieldnames=COLUMNS, quoting=quoting)
     writer.writeheader()
     writer.writerows(rows)
     return "\ufeff" + out.getvalue()
@@ -40,8 +40,8 @@ def import_text(text):
 
 class ImportTests(TestCase):
     def test_path_and_stdin_round_trip(self):
-        row = event_row()
-        content = csv_text(row)
+        row = event_row(short_description=" Кратко ", description="  Доклад\n", program_demo="  Лекция\n  Вопросы\n")
+        content = csv_text(row, quoting=csv.QUOTE_ALL)
         with TemporaryDirectory() as directory:
             path = Path(directory) / "Файл событий.csv"
             path.write_bytes(content.encode("utf-8"))
@@ -52,6 +52,8 @@ class ImportTests(TestCase):
         self.assertEqual(Event.objects.values().get(), original)
         self.assertEqual(len(original), 21)
         self.assertEqual(original["title"], row["title"])
+        self.assertEqual(original["description"], row["description"])
+        self.assertEqual(original["short_description"], row["short_description"])
         self.assertEqual(original["program_demo"], row["program_demo"])
         self.assertEqual(original["starts_at"].isoformat(), "2026-12-03T13:00:00+00:00")
         self.assertEqual(original["registration_deadline"], date(2026, 12, 1))
@@ -78,6 +80,7 @@ class ImportTests(TestCase):
             ({"source_url": "broken"}, "source_url"),
             ({"is_demo": "да"}, "is_demo"),
             ({"title": ""}, "title"),
+            ({"description": "   "}, "description"),
         ):
             with self.subTest(column=column):
                 invalid = event_row("02", program_demo="Лекция") | overrides

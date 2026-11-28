@@ -3,6 +3,7 @@ import sys
 from collections import Counter
 from contextlib import nullcontext
 from datetime import datetime
+from itertools import chain
 from zoneinfo import ZoneInfo
 
 from django.core.exceptions import ValidationError
@@ -24,6 +25,7 @@ FIELD_NAMES = {
     "venue_demo": "venue",
 }
 MOSCOW = ZoneInfo("Europe/Moscow")
+FULL_TEXT_COLUMNS = {"description", "short_description", "program_demo"}
 
 
 def check_header(header):
@@ -41,7 +43,12 @@ def parse_event(row, line):
             raise CommandError(f"Строка {line}, поле {key}: значение отсутствует.")
         if "\x00" in row[key]:
             raise CommandError(f"Строка {line}, поле {key}: недопустимый нулевой символ.")
-    values = {FIELD_NAMES.get(key, key): row[key].strip() for key in COLUMNS}
+        if key in FULL_TEXT_COLUMNS and not row[key].strip():
+            raise CommandError(f"Строка {line}, поле {key}: текст обязателен.")
+    values = {
+        FIELD_NAMES.get(key, key): row[key] if key in FULL_TEXT_COLUMNS else row[key].strip()
+        for key in COLUMNS
+    }
     for key in ("start_at_msk", "end_at_msk"):
         try:
             values[FIELD_NAMES[key]] = datetime.strptime(row[key].strip(), "%Y-%m-%d %H:%M").replace(tzinfo=MOSCOW)
@@ -66,12 +73,10 @@ def parse_event(row, line):
 
 
 def read_events(stream):
-    reader = csv.DictReader(stream, strict=True)
+    first_line = stream.readline().removeprefix("\ufeff")
+    reader = csv.DictReader(chain((first_line,), stream), strict=True)
     try:
-        header = reader.fieldnames or []
-        if header:
-            header[0] = header[0].removeprefix("\ufeff")
-        check_header(header)
+        check_header(reader.fieldnames or [])
         events = {}
         for row in reader:
             event = parse_event(row, reader.line_num)
