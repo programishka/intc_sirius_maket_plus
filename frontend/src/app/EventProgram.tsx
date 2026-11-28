@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FocusEvent } from "react";
 import { fetchEvents } from "../entities/event/api";
 import type { EventCardData } from "../entities/event/model";
 import { EventCarousel } from "../widgets/event-carousel/EventCarousel";
@@ -17,6 +17,22 @@ function observePanelHeight(panel: HTMLDivElement | null) {
   });
   observer.observe(panel);
   return () => observer.disconnect();
+}
+
+function revealCarouselControl(event: FocusEvent<HTMLDivElement>) {
+  const panel = event.currentTarget;
+  const control = event.target;
+  if (!control.matches(":focus-visible")) return;
+  // Native focus scrolling can leave a sticky control underneath the schedule.
+  requestAnimationFrame(() => {
+    if (document.activeElement !== control || getComputedStyle(panel).position !== "sticky") return;
+    const rect = control.getBoundingClientRect();
+    const front = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    if (control.contains(front)) return;
+    const intro = panel.parentElement!;
+    const pinTop = parseFloat(getComputedStyle(panel).top);
+    window.scrollTo({ top: window.scrollY + intro.getBoundingClientRect().top - pinTop, behavior: "instant" });
+  });
 }
 
 export function EventProgram() {
@@ -43,7 +59,7 @@ export function EventProgram() {
     return (
       <div className={styles.program}>
         <div className={styles.intro}>
-          <div className={styles.panel} ref={observePanelHeight}>
+          <div className={styles.panel} ref={observePanelHeight} onFocusCapture={revealCarouselControl}>
             <EventCarousel events={feed.events} />
           </div>
         </div>
