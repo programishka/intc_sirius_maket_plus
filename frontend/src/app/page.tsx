@@ -1,5 +1,4 @@
-import type { CSSProperties } from "react";
-import { Connection } from "./connection";
+import { AccountControl } from "../features/auth/AccountControl";
 import { EventProgram } from "./EventProgram";
 
 export default function Home() {
@@ -9,7 +8,8 @@ export default function Home() {
                 <span className="brand">
                     <i aria-hidden="true">✳</i> Сириус
                 </span>
-                <span>Инновационный научно-технологический центр</span>
+                <span className="masthead-description">Инновационный научно-технологический центр</span>
+                <AccountControl />
             </header>
 
             <EventProgram />

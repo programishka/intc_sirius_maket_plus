@@ -1,0 +1,53 @@
+.account { position: relative; flex: 0 1 auto; min-width: 0; }
+button.trigger {
+  max-width: min(32vw, 210px);
+  min-height: 42px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 24px;
+  padding: 8px 19px;
+  color: #fff;
+  border-color: #2348bb;
+  background: #2348bb;
+}
+button.trigger:hover:not(:disabled), button.submit:hover:not(:disabled) { color: #fff; background: #193b9e; }
+.backdrop { position: fixed; inset: 0; background: rgb(20 27 40 / 42%); z-index: 10; }
+.modal {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(398px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: clamp(24px, 4vw, 36px);
+  border-radius: 14px;
+  background: #f8f8f4;
+  color: #1e282c;
+  box-shadow: 0 16px 72px rgb(0 0 0 / 14%);
+  z-index: 11;
+}
+.title { font-size: 28px; font-weight: 500; line-height: 1.18; letter-spacing: -.045em; margin: 0 32px 26px 0; }
+button.close { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; padding: 0; font-size: 24px; background: transparent; border: 0; }
+.form, .form label { display: grid; }
+.form { gap: 18px; }
+.form label { gap: 7px; font-size: 14px; }
+.form input { font: inherit; font-size: 16px; min-width: 0; width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #9ca6a4; background: #fff; color: inherit; }
+button.submit { margin-top: 4px; min-height: 44px; font-size: 16px; background: #2348bb; border-color: #2348bb; color: #fff; }
+.error { font-size: 14px; line-height: 1.4; color: #9b3024; margin: 0; }
+.menu {
+  position: absolute;
+  z-index: 8;
+  inset: calc(100% + 8px) 0 auto auto;
+  width: min(260px, calc(100vw - 44px));
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #ccd1cc;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgb(18 27 42 / 12%);
+}
+.name { font-size: 17px; line-height: 1.25; font-weight: 550; margin: 0; overflow-wrap: anywhere; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 16px; }
+.badges span { font-size: 13px; padding: 3px 9px; border-radius: 16px; color: #223f86; background: #edf1fb; }
+.logout { width: 100%; min-height: 40px; }
+.menu .error { margin-bottom: 12px; }
