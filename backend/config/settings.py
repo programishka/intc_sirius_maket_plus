@@ -1,0 +1,50 @@
+import os
+from pathlib import Path
+
+
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "local-sirius-development-only")
+DEBUG = False
+
+
+def env_list(name, default):
+    return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
+
+
+ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:3000")
+CORS_URLS_REGEX = r"^/api/"
+
+ROOT_URLCONF = "config.urls"
+INSTALLED_APPS = [
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.staticfiles",
+    "rest_framework",
+    "corsheaders",
+]
+MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    "django.middleware.common.CommonMiddleware",
+]
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ.get("POSTGRES_DB", "sirius"),
+        "USER": os.environ.get("POSTGRES_USER", "sirius"),
+        "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "sirius-local"),
+        "HOST": os.environ.get("POSTGRES_HOST", "db"),
+        "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+        "OPTIONS": {"connect_timeout": 3},
+    }
+}
+REST_FRAMEWORK = {
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+}
+USE_TZ = True
+
+DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "backend"
+STATIC_URL = "/static/"
+STATIC_ROOT = DATA_DIR / "static_files"
+MEDIA_URL = "/media/"
+MEDIA_ROOT = DATA_DIR / "media_files"

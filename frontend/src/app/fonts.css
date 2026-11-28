@@ -1,0 +1,7 @@
+@font-face {
+  font-family: "Rubik";
+  src: url("/fonts/rubik/Rubik-Variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+}
