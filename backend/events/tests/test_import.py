@@ -23,9 +23,9 @@ def event_row(source_id="01", **overrides):
     return row | overrides
 
 
-def csv_text(*rows, quoting=csv.QUOTE_MINIMAL):
+def csv_text(*rows, quoting=csv.QUOTE_MINIMAL, extra_columns=()):
     out = StringIO(newline="")
-    writer = csv.DictWriter(out, fieldnames=COLUMNS, quoting=quoting)
+    writer = csv.DictWriter(out, fieldnames=[*COLUMNS, *extra_columns], quoting=quoting)
     writer.writeheader()
     writer.writerows(rows)
     return "\ufeff" + out.getvalue()
@@ -50,7 +50,7 @@ class ImportTests(TestCase):
         Event.objects.all().delete()
         import_text(content)
         self.assertEqual(Event.objects.values().get(), original)
-        self.assertEqual(len(original), 21)
+        self.assertEqual(len(original), 23)
         self.assertEqual(original["title"], row["title"])
         self.assertEqual(original["description"], row["description"])
         self.assertEqual(original["short_description"], row["short_description"])
@@ -89,3 +89,24 @@ class ImportTests(TestCase):
                 self.assertEqual(Event.objects.get().title, first["title"])
         with self.assertRaisesRegex(CommandError, "Строка 1, .*direction"):
             import_text(csv_text(first).replace("direction,", "other,", 1))
+
+    def test_image_columns_can_be_set_cleared_or_omitted(self):
+        images = ["/event-covers/01.webp", "https://example.org/second.jpg"]
+        promo = "/event-covers/promo.webp"
+        columns = ("images", "promo_image")
+        row = event_row(images='["/event-covers/01.webp", "https://example.org/second.jpg"]', promo_image=promo)
+        import_text(csv_text(row, extra_columns=columns))
+        import_text(csv_text(event_row(title="Новый заголовок")))
+        event = Event.objects.get()
+        self.assertEqual(event.images, images)
+        self.assertEqual(event.promo_image, promo)
+        card = self.client.get("/api/events/").json()[0]
+        self.assertEqual(card["images"], images)
+        self.assertEqual(card["promo_image"], promo)
+
+        with self.assertRaisesRegex(CommandError, "Строка 3, images: Укажите корректный адрес изображения"):
+            import_text(csv_text(event_row(images='["//example.org/image.jpg"]'), extra_columns=("images",)))
+        import_text(csv_text(event_row(images="[]"), extra_columns=("images",)))
+        event.refresh_from_db()
+        self.assertEqual(event.images, [])
+        self.assertEqual(event.promo_image, promo)

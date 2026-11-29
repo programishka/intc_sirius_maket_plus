@@ -18,7 +18,7 @@ class EventFeedTests(TestCase):
 
     def test_order_status_filter_limit_and_contract(self):
         rows = [event_row(f"{n:02}") for n in range(12, 0, -1)]
-        rows[-1]["registration_url"] = "https://example.org/register"
+        rows[-1].update(registration_url="https://example.org/register", is_demo="false")
         rows += [event_row("13", event_status="Отменено"), event_row("00", event_status="Завершено")]
         rows[0].update(start_at_msk="2026-12-02 17:00", event_status="Перенесено", registration_status="Закрыта", registration_deadline="")
         import_text(csv_text(*rows))
@@ -28,10 +28,16 @@ class EventFeedTests(TestCase):
         card = cards[0]
         self.assertEqual(set(card), set(
             "id title direction event_type starts_at ends_at format city venue event_status "
-            "registration_status audience access price_type registration_deadline registration_url".split()
+            "registration_status audience access price_type registration_deadline registration_url is_demo "
+            "short_description images promo_image".split()
         ))
         self.assertIsNone(card["registration_deadline"])
-        self.assertTrue(all(isinstance(value, str) for key, value in card.items() if key != "registration_deadline"))
+        non_strings = {"registration_deadline", "is_demo", "images"}
+        self.assertTrue(all(isinstance(value, str) for key, value in card.items() if key not in non_strings))
+        self.assertEqual(card["images"], [])
+        self.assertEqual(card["promo_image"], "")
+        self.assertIs(card["is_demo"], True)
+        self.assertIs(cards[1]["is_demo"], False)
         self.assertEqual(card["registration_url"], "")
         self.assertEqual(cards[1]["registration_url"], "https://example.org/register")
         self.assertEqual(cards[1]["registration_deadline"], "2026-12-01")

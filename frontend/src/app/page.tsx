@@ -1,18 +1,27 @@
+import { fetchEvents } from "../entities/event/api";
 import { AccountControl } from "../features/auth/AccountControl";
+import { SiriusLogo } from "../shared/ui/sirius-logo/SiriusLogo";
 import { EventProgram } from "./EventProgram";
+import styles from "./masthead.module.css";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+    const events = await fetchEvents();
     return (
-        <main>
-            <header className="masthead">
-                <span className="brand">
-                    <i aria-hidden="true">✳</i> Сириус
-                </span>
-                <span className="masthead-description">Инновационный научно-технологический центр</span>
+        <>
+            <header className={styles.masthead}>
+                <SiriusLogo className={styles.logo} />
+                <nav className={styles.navigation} aria-label="Основная навигация">
+                    <a href="https://intc.sirius.ru/about/chto-takoe-intts/">О проекте</a>
+                    <a href="https://intc.sirius.ru/services/dlya-biznesa/">Для резидентов</a>
+                </nav>
                 <AccountControl />
             </header>
 
-            <EventProgram />
-        </main>
+            <main>
+                <EventProgram events={events} />
+            </main>
+        </>
     );
 }

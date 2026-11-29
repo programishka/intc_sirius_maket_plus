@@ -15,4 +15,8 @@ export interface EventCardData {
   price_type: string;
   registration_deadline: string | null;
   registration_url: string;
+  is_demo: boolean;
+  short_description: string;
+  images: string[];
+  promo_image: string;
 }

@@ -1,35 +1,57 @@
+import { useState, type ReactNode } from "react";
 import type { EventCardData } from "./model";
 import styles from "./event-card.module.css";
 
-const options = { timeZone: "Europe/Moscow" };
-const date = new Intl.DateTimeFormat("ru-RU", { ...options, day: "numeric", month: "long", year: "numeric" });
-const time = new Intl.DateTimeFormat("ru-RU", { ...options, hour: "2-digit", minute: "2-digit" });
+const moscow = { timeZone: "Europe/Moscow" };
+const date = new Intl.DateTimeFormat("ru-RU", { ...moscow, day: "2-digit", month: "2-digit" });
+const time = new Intl.DateTimeFormat("ru-RU", { ...moscow, hour: "2-digit", minute: "2-digit" });
 const registration = { Открыта: "Регистрация открыта", Закрыта: "Регистрация закрыта", Скоро: "Регистрация скоро" };
-const tones = [styles.iris, styles.pine, styles.earth, styles.ocean];
 
-export function EventCard({ event }: { event: EventCardData }) {
+export function EventPoster({ event, action, compact = false }: { event: EventCardData; action?: ReactNode; compact?: boolean }) {
+  const [failedImages, setFailedImages] = useState<string[]>([]);
+  const cover = [event.images?.[0], event.promo_image].find(src => src && !failedImages.includes(src));
   const start = new Date(event.starts_at);
   const end = new Date(event.ends_at);
   const sameDay = date.format(start) === date.format(end);
   const place = [...new Set([event.city, event.venue])].filter(part => part && part !== event.format);
-  const tone = Array.from(event.id).reduce((sum, char) => sum + char.charCodeAt(0), 0) % tones.length;
 
   return (
-    <article className={`${styles.card} ${tones[tone]}`} data-event-id={event.id}>
-      <div className={styles.kicker}><span>{event.event_type}</span><span>{event.format}</span></div>
-      <div className={styles.heading}>
-        <p>{event.direction}</p>
+    <div className={compact ? `${styles.poster} ${styles.compact}` : styles.poster}>
+      {cover && <img key={cover} className={styles.image} src={cover} alt="" decoding="async" loading={compact ? "lazy" : "eager"}
+        onError={() => setFailedImages(previous => [...previous, cover])} />}
+      <div className={styles.kicker}>
+        <span className={styles.direction}>{event.direction}</span>
+        <span>{event.price_type}</span>
+      </div>
+      <div className={styles.information}>
+        <div className={styles.when}>
+          <time dateTime={event.starts_at}>{date.format(start)} <span>{time.format(start)}</span></time>
+          {!compact && <>– <time dateTime={event.ends_at}>{!sameDay && date.format(end) + " "}{time.format(end)}</time></>}
+          {" "}<span>МСК</span>
+          <span>{event.format}</span>
+        </div>
         <h3>{event.title}</h3>
+        {event.short_description && <p className={styles.description}>{event.short_description}</p>}
+        {compact && <p className={styles.audience}>{event.audience}</p>}
+        <div className={styles.statuses}>
+          {(!compact || event.event_status === "Перенесено") && <span>{event.event_status}</span>}
+          {!compact && <span>{registration[event.registration_status]}</span>}
+        </div>
+        <div className={styles.bottom}>
+          {place.length > 0 && <p className={styles.place}>
+            <svg viewBox="0 0 20 24" aria-hidden="true">
+              <path d="M18 9c0 6-8 13-8 13S2 15 2 9a8 8 0 1 1 16 0Z" />
+              <circle cx="10" cy="9" r="3" />
+            </svg>
+            <span>{place.join(" · ")}</span>
+          </p>}
+          {action && <div className={styles.action}>{action}</div>}
+        </div>
       </div>
-      <div className={styles.details}>
-        <p><time dateTime={event.starts_at}>{date.format(start)} · {time.format(start)}</time>
-          {" – "}<time dateTime={event.ends_at}>{!sameDay && date.format(end) + " · "}{time.format(end)}</time> МСК</p>
-        {place.length > 0 && <p>{place.join(" · ")}</p>}
-      </div>
-      <div className={styles.statuses}>
-        <span>{event.event_status}</span>
-        <span>{registration[event.registration_status]}</span>
-      </div>
-    </article>
+    </div>
   );
+}
+
+export function EventCard({ event, action }: { event: EventCardData; action?: ReactNode }) {
+  return <article className={styles.card} data-event-id={event.id}><EventPoster event={event} action={action} /></article>;
 }

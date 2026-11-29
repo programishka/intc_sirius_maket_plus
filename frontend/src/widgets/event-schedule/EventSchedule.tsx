@@ -1,6 +1,23 @@
 import type { EventCardData } from "../../entities/event/model";
-import { ScheduleCard, shortDate } from "../../entities/event/ScheduleCard";
+import { ScheduleCard } from "../../entities/event/ScheduleCard";
+import { EventRegistrationAction } from "../../features/event-registration/EventRegistrationDialog";
 import styles from "./schedule.module.css";
+
+const moscow = { timeZone: "Europe/Moscow" };
+const scheduleDate = new Intl.DateTimeFormat("ru-RU", { ...moscow, day: "2-digit", month: "2-digit" });
+const scheduleWeekday = new Intl.DateTimeFormat("ru-RU", { ...moscow, weekday: "short" });
+
+function ScheduleDate({ startsAt, className }: { startsAt: string; className: string }) {
+  const instant = new Date(startsAt);
+  const weekday = scheduleWeekday.format(instant);
+
+  return (
+    <div className={className} aria-hidden="true">
+      <span>{scheduleDate.format(instant)}</span>{" "}
+      <span className={styles.weekday}>{weekday[0].toUpperCase() + weekday.slice(1)}</span>
+    </div>
+  );
+}
 
 export function EventSchedule({ events }: { events: EventCardData[] }) {
   const rows = [];
@@ -9,11 +26,11 @@ export function EventSchedule({ events }: { events: EventCardData[] }) {
     const representative = row[1] ?? row[0];
     rows.push(
       <div key={row[0].id} className={styles.row}>
-        <div className={styles.rowDate} aria-hidden="true">{shortDate(representative.starts_at)}</div>
+        <ScheduleDate startsAt={representative.starts_at} className={styles.rowDate} />
         {row.map(event => (
           <div key={event.id} className={styles.entry}>
-            <div className={styles.mobileDate} aria-hidden="true">{shortDate(event.starts_at)}</div>
-            <ScheduleCard event={event} />
+            <ScheduleDate startsAt={event.starts_at} className={styles.mobileDate} />
+            <ScheduleCard event={event} registrationAction={<EventRegistrationAction event={event} />} />
           </div>
         ))}
       </div>

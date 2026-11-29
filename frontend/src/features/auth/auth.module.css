@@ -1,17 +1,19 @@
-.account { position: relative; flex: 0 1 auto; min-width: 0; }
+.account { position: relative; min-width: 0; }
 button.trigger {
-  max-width: min(32vw, 210px);
-  min-height: 42px;
+  max-width: min(40vw, 210px);
+  min-height: 44px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  border-radius: 24px;
-  padding: 8px 19px;
-  color: #fff;
-  border-color: #2348bb;
-  background: #2348bb;
+  border: 0;
+  padding: 0;
+  color: var(--masthead-control-color, #6e6d7e);
+  background: transparent;
+  font-size: var(--masthead-control-size, 1rem);
+  font-weight: 600;
+  line-height: 1.25;
 }
-button.trigger:hover:not(:disabled), button.submit:hover:not(:disabled) { color: #fff; background: #193b9e; }
+button.submit:hover:not(:disabled) { color: #fff; background: #193b9e; }
 .backdrop { position: fixed; inset: 0; background: rgb(20 27 40 / 42%); z-index: 10; }
 .modal {
   position: fixed;

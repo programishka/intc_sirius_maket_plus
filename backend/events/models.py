@@ -1,4 +1,25 @@
+from django.core.exceptions import ValidationError
+from django.core.validators import URLValidator
 from django.db import models
+
+
+image_url_error = "Укажите корректный адрес изображения."
+absolute_image_url = URLValidator(schemes=["http", "https"], message=image_url_error, code="invalid_image_url")
+
+
+def validate_image_url(value):
+    if not isinstance(value, str) or not value or len(value) > 2048:
+        raise ValidationError(image_url_error)
+    if value.startswith("/") and not value.startswith("//") and not any(char.isspace() or char == "\\" for char in value):
+        return
+    absolute_image_url(value)
+
+
+def validate_images(values):
+    if not isinstance(values, list):
+        raise ValidationError("Укажите список адресов изображений.")
+    for value in values:
+        validate_image_url(value)
 
 
 class Event(models.Model):
@@ -39,3 +60,5 @@ class Event(models.Model):
     source_url = models.URLField(max_length=2048)
     registration_url = models.URLField(max_length=2048, blank=True)
     is_demo = models.BooleanField()
+    images = models.JSONField(default=list, blank=True, validators=[validate_images])
+    promo_image = models.CharField(max_length=2048, blank=True, validators=[validate_image_url])

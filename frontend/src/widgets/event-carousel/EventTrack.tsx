@@ -1,6 +1,7 @@
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { EventCard } from "../../entities/event/EventCard";
 import type { EventCardData } from "../../entities/event/model";
+import { EventRegistrationAction } from "../../features/event-registration/EventRegistrationDialog";
 import styles from "./carousel.module.css";
 
 function slotStyle(offset: number): CSSProperties {
@@ -27,6 +28,7 @@ export function EventTrack({ events }: { events: EventCardData[] }) {
 
   function startDrag(e: PointerEvent<HTMLDivElement>) {
     if (count < 2 || !e.isPrimary || e.button !== 0) return;
+    if (!(e.target instanceof Element) || !e.currentTarget.contains(e.target) || e.target.closest("a, button")) return;
     const card = e.currentTarget.firstElementChild as HTMLElement;
     const spacing = parseFloat(getComputedStyle(card).getPropertyValue("--near-step")) / 100;
     gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY, step: card.offsetWidth * spacing };
@@ -62,9 +64,10 @@ export function EventTrack({ events }: { events: EventCardData[] }) {
         onPointerCancel={e => finishDrag(e, true)} onLostPointerCapture={e => finishDrag(e, true)}>
         {offsets.map(offset => {
           const slot = position + offset;
+          const event = events[indexAt(slot)];
           return (
             <div key={slot} aria-hidden={offset !== 0} className={styles.slot} style={slotStyle(offset + drag)}>
-              <EventCard event={events[indexAt(slot)]} />
+              <EventCard event={event} action={offset === 0 && <EventRegistrationAction event={event} />} />
             </div>
           );
         })}

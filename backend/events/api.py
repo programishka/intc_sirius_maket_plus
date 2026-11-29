@@ -13,7 +13,8 @@ class EventCardSerializer(serializers.ModelSerializer):
         fields = (
             "id", "title", "direction", "event_type", "starts_at", "ends_at",
             "format", "city", "venue", "event_status", "registration_status",
-            "audience", "access", "price_type", "registration_deadline", "registration_url",
+            "audience", "access", "price_type", "registration_deadline", "registration_url", "is_demo",
+            "short_description", "images", "promo_image",
         )
 
 
