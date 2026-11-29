@@ -1,0 +1,4 @@
+status: draft
+priority: 100
+depends_on:
+  - add-event-admin  # Миграция заявок зависит от 0004_verbose_names, админка использует московское время.
