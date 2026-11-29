@@ -15,11 +15,23 @@ LABEL = r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?"
 MAILBOX = re.compile(rf"{ATOM}(?:\.{ATOM})*@{LABEL}(?:\.{LABEL})*")
 
 
+# Match String.prototype.trim() in the registration dialog, including a pasted BOM.
+EDGE_WHITESPACE = (
+    "\t\n\v\f\r \xa0\u1680"
+    + "".join(chr(cp) for cp in range(0x2000, 0x200B))
+    + "\u2028\u2029\u202f\u205f\u3000\ufeff"
+)
+
+
 class InputString(forms.CharField):
     def to_python(self, value):
-        if value is not None and not isinstance(value, str):
+        if value is None:
+            return ""
+        if not isinstance(value, str):
             raise forms.ValidationError("Введите текст.")
-        return super().to_python(value)
+        if re.search(r"[\ud800-\udfff]", value):
+            raise forms.ValidationError("Введите корректный текст.")
+        return value.strip(EDGE_WHITESPACE)
 
 
 class RegistrationForm(forms.Form):

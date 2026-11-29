@@ -7,6 +7,8 @@ it("проверяет все пять обязательных полей и г
     phone: "+7 (900) 123-45-67", category: "Представитель компании" };
   for (const name of Object.keys(valid) as FieldName[]) {
     assert.ok(fieldError(name, "   "));
+    assert.ok(fieldError(name, "\uD800"));
+    assert.equal(fieldError(name, "\uFEFF" + valid[name] + "\u00A0"), undefined);
     assert.equal(fieldError(name, " " + valid[name] + " "), undefined);
   }
   for (const name of ["firstName", "lastName", "category"] as const) {

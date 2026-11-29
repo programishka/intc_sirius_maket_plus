@@ -35,7 +35,7 @@ class RegistrationValidationTests(TestCase):
 
         self.assertEqual(set(RegistrationForm({}).errors), set(self.valid))
         for field in self.valid:
-            for value in (None, 12, False, [], {}, "", "   "):
+            for value in (None, 12, False, [], {}, "", "   ", "\ud800"):
                 with self.subTest(field=field, value=value):
                     self.assertIn(field, RegistrationForm(self.valid | {field: value}).errors)
         for field in ("firstName", "lastName", "category"):
@@ -47,7 +47,7 @@ class RegistrationValidationTests(TestCase):
         for email, ok in [("no-at", False), ("a..b@test.org", False), ("a@-bad.org", False),
                           ("a"*248+"@x.org", True), ("a"*249+"@x.org", False)]:
             self.assertEqual(RegistrationForm(self.valid | {"email": email}).is_valid(), ok)
-        form = RegistrationForm({key: " " + value + " " for key, value in self.valid.items()})
+        form = RegistrationForm({key: "\ufeff" + value + "\xa0" for key, value in self.valid.items()})
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data, self.valid | {"email": self.valid["email"].lower()})
 
