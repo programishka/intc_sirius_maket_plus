@@ -1,0 +1,4 @@
+status: draft     # draft | ready | in_progress | failed | postponed | cancelled
+priority: 100     # меньше — раньше
+depends_on:
+  - add-event-details-page  # вводит страницу события, GET /api/events/<id>/ и spec event-details, которые здесь меняются
