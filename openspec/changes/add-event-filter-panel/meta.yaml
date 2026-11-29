@@ -1,0 +1,4 @@
+status: draft     # draft | ready | in_progress | failed | postponed | cancelled
+priority: 100     # меньше — раньше
+depends_on:
+  - add-ui-kit-event-card  # фильтр меняет его presentation.ts (eventCategory) и EventCard, опирается на токены темы
