@@ -13,19 +13,21 @@ const date = new Intl.DateTimeFormat("ru-RU", { ...moscow, day: "2-digit", month
 const time = new Intl.DateTimeFormat("ru-RU", { ...moscow, hour: "2-digit", minute: "2-digit" });
 const formatKey = { Офлайн: "offline", Онлайн: "online", Гибрид: "hybrid" } as const;
 
-export function EventCard({ event, action, href, hide = [] }: {
+export function EventCard({ event, action, href, hide = [], variant = "default" }: {
   event: EventCardData;
   /** Кнопка регистрации; показывается, только если регистрация доступна. */
   action?: ReactNode;
   /** Адрес страницы события: ссылка в названии и кнопка «Подробнее». */
   href?: string;
   hide?: readonly EventCardOptionalPart[];
+  variant?: "default" | "poster";
 }) {
   const shows = (part: EventCardOptionalPart) => !hide.includes(part);
   const state = eventStateLine(event);
 
   return (
-    <article className={`${styles.card} ${accentStyles.accent}`} data-event-id={event.id} data-category={event.category_color ?? event.category}>
+    <article className={`${styles.card} ${accentStyles.accent}`} data-variant={variant}
+      data-event-id={event.id} data-category={event.category_color ?? event.category}>
       <CardCover event={event} direction={shows("direction")} price={shows("price")} />
       <div className={styles.body}>
         <CardWhen event={event} />
@@ -53,7 +55,7 @@ function CardCover({ event, direction, price }: { event: EventCardData; directio
       {cover && <img key={cover} className={styles.image} src={cover} alt="" decoding="async" loading="lazy"
         onError={() => setFailedImages(previous => [...previous, cover])} />}
       {(direction || price) && <div className={styles.kicker}>
-        {direction && <span className={accentStyles.direction}>{event.direction}</span>}
+        {direction && <span className={`${styles.direction} ${accentStyles.direction}`}>{event.direction}</span>}
         {price && <span className={styles.price}>{event.price_type}</span>}
       </div>}
     </div>

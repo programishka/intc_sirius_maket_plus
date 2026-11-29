@@ -133,3 +133,114 @@
   .title { font-size: var(--text-title); }
   .description { font-size: var(--text-body); }
 }
+
+.card[data-variant="poster"] {
+  --poster-inset: clamp(15px, 5.2cqi, 27px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+  min-height: 100%;
+  background: #0a101c;
+  color: var(--color-surface);
+}
+
+/* Пропорция задаёт минимум. На узком экране высоту определяет текст. */
+.card[data-variant="poster"]::before {
+  content: "";
+  grid-area: 1 / 1;
+  align-self: start;
+  aspect-ratio: 3 / 4;
+  pointer-events: none;
+}
+
+.card[data-variant="poster"] .cover {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  background: radial-gradient(ellipse at 50% 12%, #3a536d, #142030 68%);
+}
+
+.card[data-variant="poster"] .image { object-position: center; }
+
+.card[data-variant="poster"] .cover::before {
+  inset: 0;
+  z-index: 0;
+  height: auto;
+  background: linear-gradient(180deg, rgb(4 8 16 / 74%), rgb(4 8 16 / 17%) 22%,
+    rgb(4 8 16 / 32%) 31%, rgb(4 8 16 / 71%) 43%, rgb(4 8 16 / 86%) 68%, rgb(4 8 16 / 98%));
+}
+
+.card[data-variant="poster"] .kicker {
+  position: relative;
+  padding: var(--poster-inset);
+  font-size: clamp(12px, 3.4cqi, 16px);
+  line-height: 1.25;
+}
+
+.card[data-variant="poster"] .direction {
+  border-color: currentColor;
+  background: rgb(4 8 16 / 36%);
+  box-shadow: none;
+  color: inherit;
+}
+
+.card[data-variant="poster"] .body {
+  grid-area: 1 / 1;
+  position: relative;
+  justify-content: flex-end;
+  padding: max(124px, 48cqi) var(--poster-inset) var(--poster-inset);
+  text-shadow: 0 1px 5px rgb(0 0 0 / 85%);
+}
+
+.card[data-variant="poster"] .when { font-size: clamp(14px, 3.7cqi, 18px); }
+.card[data-variant="poster"] .zone { color: inherit; }
+.card[data-variant="poster"] .format {
+  border: 1px solid rgb(255 255 255 / 62%);
+  background: rgb(4 8 16 / 36%);
+  color: inherit;
+}
+
+.card[data-variant="poster"] .state {
+  margin-top: 6px;
+  color: rgb(255 255 255 / 88%);
+  font-size: clamp(12px, 3.2cqi, 15px);
+}
+
+.card[data-variant="poster"] .title {
+  margin-top: 8px;
+  font-size: clamp(23px, 7.4cqi, 38px);
+}
+
+.card[data-variant="poster"] .description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: clamp(14px, 4.8cqi, 23px);
+  line-height: 1.25;
+}
+
+.card[data-variant="poster"] .bottom {
+  margin-top: clamp(18px, 7cqi, 35px);
+  padding-top: 0;
+}
+
+.card[data-variant="poster"] .action > :is(a, button) {
+  min-height: clamp(40px, 10cqi, 48px);
+  padding-inline: clamp(16px, 5.6cqi, 30px);
+  border-color: var(--color-surface);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: clamp(12px, 3.4cqi, 16px);
+  text-shadow: none;
+}
+
+.card[data-variant="poster"] .action > :is(a, button):hover:not(:disabled) {
+  border-color: var(--color-surface-soft);
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+}
+
+.card[data-variant="poster"] :focus-visible { outline-color: var(--color-surface); }

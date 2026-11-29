@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { fetchEvent, fetchEvents } from "../../../entities/event/api";
-import { emptyEventFilter } from "../../../entities/event/filter";
+import { fetchEvent, fetchRelatedEvents } from "../../../entities/event/api";
+import type { EventDetailsData } from "../../../entities/event/model";
 import { RelatedEventCards } from "../../../widgets/event-details/RelatedEventCards";
 import { EventDetails } from "../../../widgets/event-details/EventDetails";
 import { EventLoadError } from "../../../widgets/event-details/EventLoadError";
@@ -17,12 +17,8 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
   return result.status === "found" ? { title: `${result.event.title} · ИНТЦ Сириус` } : {};
 }
 
-async function RelatedEvents({ id, eventType }: { id: string; eventType: string }) {
-  const limit = 3;
-  const filter = { ...emptyEventFilter, values: { ...emptyEventFilter.values, type: [eventType] } };
-  const matches = await fetchEvents(filter, limit + 1);
-  if (!Array.isArray(matches)) return null;
-  const related = matches.filter(event => event.id !== id).slice(0, limit);
+async function RelatedEvents({ event }: { event: EventDetailsData }) {
+  const related = await fetchRelatedEvents(event);
   return related.length ? <RelatedEventCards events={related} /> : null;
 }
 
@@ -38,7 +34,7 @@ export default async function EventPage({ params }: EventPageProps) {
           <>
             <EventDetails event={result.event} />
             <Suspense fallback={null}>
-              <RelatedEvents id={result.event.id} eventType={result.event.event_type} />
+              <RelatedEvents event={result.event} />
             </Suspense>
           </>
         ) : <EventLoadError />}

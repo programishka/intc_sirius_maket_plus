@@ -20,6 +20,32 @@ export async function fetchEvents(filter: EventFilter = emptyEventFilter, limit 
   return null;
 }
 
+/** Карточки из группы афиши, затем того же типа и из общего списка. */
+export async function fetchRelatedEvents(event: Pick<EventCardData, "id" | "category" | "event_type">) {
+  const limit = 3;
+  const filters: EventFilter[] = [];
+  if (event.category && event.category !== "neutral") {
+    filters.push({ ...emptyEventFilter, category: event.category });
+  }
+  if (event.event_type) {
+    filters.push({ ...emptyEventFilter, values: { ...emptyEventFilter.values, type: [event.event_type] } });
+  }
+  filters.push(emptyEventFilter);
+
+  const related = new Map<string, EventCardData>();
+  for (const filter of filters) {
+    // Одна лишняя запись нужна на случай, если в выдачу попало открытое событие.
+    const matches = await fetchEvents(filter, limit + 1);
+    if (!Array.isArray(matches)) break;
+    for (const card of matches) {
+      if (card.id === event.id || related.has(card.id)) continue;
+      related.set(card.id, card);
+      if (related.size === limit) return [...related.values()];
+    }
+  }
+  return [...related.values()];
+}
+
 /** Значения меню фильтров. Если запрос не удался, остаются фиксированные списки и пустые группы каталога. */
 export async function fetchEventFilterOptions(): Promise<FilterOptions> {
   try {
