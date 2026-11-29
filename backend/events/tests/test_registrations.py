@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, connections, transaction
@@ -72,6 +73,12 @@ class RegistrationAPITests(TestCase):
         self.client.force_login(user)
         self.assertEqual(self.post(self.data | {"email": "user@example.org", "user": 13}).status_code, 201)
         self.assertEqual(EventRegistration.objects.get(email="user@example.org").user, user)
+
+    def test_json_decoder_limit_is_a_client_error(self):
+        with patch("events.registrations.json.loads", side_effect=RecursionError):
+            response = self.post(self.data)
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(EventRegistration.objects.exists())
 
     def test_errors_and_eligibility(self):
         from events.models import Event

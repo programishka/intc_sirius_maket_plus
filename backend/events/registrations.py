@@ -60,7 +60,7 @@ def register_for_event(request, source_id):
         return JsonResponse({"error": "Ожидается JSON."}, status=415)
     try:
         payload = json.loads(request.body)
-    except (ValueError, UnicodeError):
+    except (ValueError, RecursionError):
         payload = None
     if not isinstance(payload, dict):
         return JsonResponse({"error": "Ожидается объект JSON."}, status=400)
