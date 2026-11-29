@@ -3,7 +3,8 @@
   --masthead-control-size: clamp(16px, 1.55vw, 22px);
 
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
   align-items: center;
   gap: clamp(24px, 6.8vw, 104px);
   max-width: 1580px;
@@ -20,41 +21,11 @@
   height: auto;
 }
 
-.navigation {
-  display: flex;
-  justify-self: end;
-  align-items: center;
-  column-gap: clamp(16px, 1.9vw, 28px);
-}
-
-.navigation a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--masthead-control-color);
-  font-size: var(--masthead-control-size);
-  font-weight: 600;
-  line-height: 1.25;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.navigation a:hover { color: var(--color-accent); }
-
 @media (max-width: 760px) {
   .masthead {
     --masthead-control-size: 14px;
 
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 12px;
-    padding-block: 14px 6px;
-  }
-
-  .logo { grid-column: 1 / -1; }
-
-  .navigation {
-    justify-self: start;
-    flex-wrap: wrap;
-    column-gap: 14px;
+    gap: 12px;
+    padding-block: 14px;
   }
 }
