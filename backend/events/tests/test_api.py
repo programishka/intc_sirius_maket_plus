@@ -138,6 +138,13 @@ class CategoryDirectoryTests(TestCase):
             )
         ])
 
+    def test_invalid_slug_is_rejected_before_querying_the_catalog(self):
+        for slug in ("culture art", "а" * 5, "x" * 51):
+            with self.subTest(slug=slug), self.assertNumQueries(0):
+                response = self.client.get("/api/events/", {"category": slug})
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("category", response.json())
+
     def test_directory_order_and_filter_use_slug_not_color_or_direction(self):
         Category.objects.filter(slug="sport").update(order=0)
         Category.objects.create(name="Культура", slug="culture", color="neutral", order=5,

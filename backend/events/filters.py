@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+from django.core.exceptions import ValidationError
 from django.db.models import Q
 
 from .models import Category, Event
@@ -105,7 +106,13 @@ def _catalog_values(field):
 
 def _category(params):
     category = params.get("category", "")
-    if category and category != Category.Color.NEUTRAL and not Category.objects.filter(slug=category).exists():
+    if not category or category == Category.Color.NEUTRAL:
+        return category
+    try:
+        Category._meta.get_field("slug").run_validators(category)
+    except ValidationError:
+        raise InvalidParameter("category", "Недопустимый код категории.") from None
+    if not Category.objects.filter(slug=category).exists():
         raise InvalidParameter("category", "Неизвестный код категории.")
     return category
 
