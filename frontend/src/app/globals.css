@@ -9,6 +9,8 @@
 }
 body {
   margin: 0;
+  /* Full-width section backgrounds use 100vw, which includes a classic scrollbar. clip keeps sticky working. */
+  overflow-x: clip;
 }
 main {
   max-width: 1580px;

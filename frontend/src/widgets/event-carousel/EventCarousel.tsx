@@ -20,7 +20,7 @@ export function EventCarousel({ events, children }: { events?: EventCardData[]; 
   return (
     <section className={styles.section} aria-labelledby="events-heading">
       <BackgroundBoundary><NeuralBackground /></BackgroundBoundary>
-      <h2 id="events-heading">Афиша мероприятий</h2>
+      <h2 id="events-heading">Мероприятия этой недели</h2>
       {events ? <EventTrack events={events} /> : children}
     </section>
   );

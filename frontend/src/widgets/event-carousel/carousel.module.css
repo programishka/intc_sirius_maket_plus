@@ -3,15 +3,17 @@
   isolation: isolate;
   margin-top: clamp(48px, 8vw, 108px);
   padding: clamp(24px, 3vw, 42px) clamp(12px, 3vw, 38px) 12px;
-  border-radius: clamp(20px, 2.6vw, 32px);
   background: #10274b;
+  /* The base color reaches the window edges without widening the scroll area, like the schedule. */
+  box-shadow: 0 0 0 100vmax #10274b;
+  clip-path: inset(0 -100vmax);
   color: #fff;
 }
 .neuralBackground {
   position: absolute;
-  inset: 0;
+  /* The canvas needs the real window width; body clips the scrollbar-wide overflow. */
+  inset: 0 calc(50% - 50vw);
   z-index: -1;
-  border-radius: inherit;
   overflow: hidden;
   pointer-events: none;
   background:
@@ -24,7 +26,7 @@
     radial-gradient(ellipse at 48% 85%, #103b6c, transparent 64%),
     linear-gradient(135deg, #122044, #063f67);
 }
-.section h2 { font-size: clamp(32px, 4.3vw, 64px); font-weight: 480; letter-spacing: -.055em; line-height: 1.05; }
+.section h2 { font-size: clamp(32px, 4.3vw, 64px); font-weight: 480; letter-spacing: -.055em; line-height: 1.05; text-align: center; }
 .stage {
   --near-step: 84%;
   display: grid;
