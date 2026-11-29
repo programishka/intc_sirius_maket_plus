@@ -1,0 +1,149 @@
+.page {
+  padding-block: clamp(18px, 2.4vw, 24px) clamp(40px, 6vw, 72px);
+  overflow-wrap: anywhere;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: #e1ecf8;
+  color: #172642;
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
+}
+.back:hover { background: #c4d6ff; }
+
+.kicker {
+  margin: clamp(18px, 2.4vw, 24px) 0 0;
+  color: #2d2463;
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.title {
+  max-width: 1300px;
+  margin: 8px 0 clamp(24px, 3.4vw, 40px);
+  font-size: clamp(32px, 4.4vw, 64px);
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: clamp(24px, 3.4vw, 48px);
+  align-items: start;
+}
+
+/* Колонка фактов */
+
+.facts dl { margin: 0; }
+
+.fact {
+  display: grid;
+  gap: 12px;
+  padding-block: 16px;
+  border-bottom: 1px solid #e2e5e1;
+}
+.fact:first-child { padding-top: 0; }
+.fact dd { display: grid; gap: 4px; margin: 0; }
+
+.label {
+  justify-self: start;
+  margin: 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.4;
+}
+.label[data-tone="navy"] { background: #172642; color: #fff; }
+.label[data-tone="violet"] { background: #ece9ff; color: #2d2463; }
+.label[data-tone="blue"] { background: #edf1ff; color: #2348bb; }
+.label[data-tone="warm"] { background: #f2f1ec; color: #1e282c; border: 1px solid #e2e5e1; }
+
+.value { color: #1e282c; font-size: 20px; font-weight: 550; line-height: 1.35; }
+.note { color: #4e5b60; font-size: 16px; line-height: 1.3; }
+
+.state { display: grid; justify-items: start; gap: 10px; padding-top: 16px; }
+.final { margin: 0; padding-top: 16px; color: #1e282c; font-size: 16px; font-weight: 700; }
+.badge { padding: 3px 10px; border: 1px solid #a77820; border-radius: 999px; color: #7a5612; font-size: 13px; font-weight: 550; }
+.registration { margin: 0; color: #1e282c; font-size: 16px; font-weight: 550; }
+
+.action:empty { display: none; }
+.action > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #172642;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.action > :is(a, button):hover:not(:disabled) { background: #2d2463; color: #fff; }
+
+/* Контентная колонка */
+
+.content {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  padding: clamp(16px, 2.2vw, 30px);
+  border-radius: clamp(18px, 2vw, 24px);
+  background: #fff;
+}
+
+.cover {
+  aspect-ratio: 906 / 437;
+  overflow: hidden;
+  border-radius: clamp(12px, 1.4vw, 16px);
+  background: #172642;
+}
+.cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+
+.credit { margin: 10px 0 0; color: #4e5b60; font-size: 12px; line-height: 1.6; }
+.credit a { color: inherit; text-underline-offset: 3px; }
+.credit a:hover { color: #234dd0; }
+
+.section { display: grid; justify-items: start; gap: 14px; margin-top: 28px; }
+.section + .section { padding-top: 18px; border-top: 1px solid #e2e5e1; }
+.section > :not(.label) { justify-self: stretch; }
+
+.lead { margin: 0; color: #1e282c; font-size: 18px; line-height: 1.45; }
+.description { font-size: 16px; }
+
+.programHours { margin: 0; color: #4e5b60; font-size: 16px; }
+.program { margin: 0; padding: 0; list-style: none; }
+.program li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  padding-block: 8px;
+  border-top: 1px solid #e2e5e1;
+  color: #1e282c;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.program li span { color: #2d2463; font-size: 14px; font-weight: 550; line-height: 1.7; font-variant-numeric: tabular-nums; }
+
+/* Ошибка загрузки и «не найдено» */
+
+.message { display: grid; justify-items: start; gap: 12px; max-width: 640px; margin-top: clamp(24px, 4vw, 48px); }
+.message p { margin: 0; color: #4e5b60; font-size: 16px; }
+.messageTitle { margin: 0; font-size: clamp(28px, 3.4vw, 44px); font-weight: 550; letter-spacing: -0.03em; line-height: 1.1; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}

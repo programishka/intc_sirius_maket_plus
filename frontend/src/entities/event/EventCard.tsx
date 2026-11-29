@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { EventCardData } from "./model";
 import styles from "./event-card.module.css";
@@ -7,7 +8,7 @@ const date = new Intl.DateTimeFormat("ru-RU", { ...moscow, day: "2-digit", month
 const time = new Intl.DateTimeFormat("ru-RU", { ...moscow, hour: "2-digit", minute: "2-digit" });
 const registration = { Открыта: "Регистрация открыта", Закрыта: "Регистрация закрыта", Скоро: "Регистрация скоро" };
 
-export function EventPoster({ event, action, compact = false }: { event: EventCardData; action?: ReactNode; compact?: boolean }) {
+export function EventPoster({ event, action, href, compact = false }: { event: EventCardData; action?: ReactNode; href?: string; compact?: boolean }) {
   const [failedImages, setFailedImages] = useState<string[]>([]);
   const cover = [event.images?.[0], event.promo_image].find(src => src && !failedImages.includes(src));
   const start = new Date(event.starts_at);
@@ -30,7 +31,9 @@ export function EventPoster({ event, action, compact = false }: { event: EventCa
           {" "}<span>МСК</span>
           <span>{event.format}</span>
         </div>
-        <h3>{event.title}</h3>
+        <h3>{href
+          ? <Link className={styles.titleLink} href={href} draggable={false} data-event-link>{event.title}</Link>
+          : event.title}</h3>
         {event.short_description && <p className={styles.description}>{event.short_description}</p>}
         {compact && <p className={styles.audience}>{event.audience}</p>}
         <div className={styles.statuses}>
@@ -52,6 +55,6 @@ export function EventPoster({ event, action, compact = false }: { event: EventCa
   );
 }
 
-export function EventCard({ event, action }: { event: EventCardData; action?: ReactNode }) {
-  return <article className={styles.card} data-event-id={event.id}><EventPoster event={event} action={action} /></article>;
+export function EventCard({ event, action, href }: { event: EventCardData; action?: ReactNode; href?: string }) {
+  return <article className={styles.card} data-event-id={event.id}><EventPoster event={event} action={action} href={href} /></article>;
 }

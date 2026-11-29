@@ -20,3 +20,13 @@ export interface EventCardData {
   images: string[];
   promo_image: string;
 }
+
+export type EventDetailsData = EventCardData & {
+  description: string;
+  program_demo: string;
+  source_url: string;
+};
+
+export function eventPagePath(id: string) {
+  return `/events/${encodeURIComponent(id)}`;
+}

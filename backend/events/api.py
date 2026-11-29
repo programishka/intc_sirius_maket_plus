@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -26,3 +27,14 @@ def event_list(request):
     events = Event.objects.filter(event_status__in=(Event.Status.PLANNED, Event.Status.MOVED))
     cards = events.order_by("starts_at", "source_id")[:int(raw_limit)]
     return Response(EventCardSerializer(cards, many=True).data)
+
+
+class EventDetailsSerializer(EventCardSerializer):
+    class Meta(EventCardSerializer.Meta):
+        fields = (*EventCardSerializer.Meta.fields, "description", "program_demo", "source_url")
+
+
+@api_view(["GET"])
+def event_detail(request, source_id):
+    event = get_object_or_404(Event, source_id=source_id)
+    return Response(EventDetailsSerializer(event).data)
