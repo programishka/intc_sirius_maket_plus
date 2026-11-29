@@ -3,7 +3,7 @@
   isolation: isolate;
 }
 .intro {
-  margin-top: clamp(48px, 8vw, 108px);
+  margin-top: 0;
 }
 .intro::after {
   content: "";
