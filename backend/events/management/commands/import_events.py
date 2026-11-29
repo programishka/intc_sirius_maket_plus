@@ -11,7 +11,8 @@ from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from events.models import Event
+from events.categories import match_category
+from events.models import Category, Event
 
 
 COLUMNS = (
@@ -107,18 +108,25 @@ def read_events(stream):
 @transaction.atomic
 def save_events(events, optional_columns):
     created = updated = 0
+    categories = list(Category.objects.all())
     fields = [
         field.name for field in Event._meta.fields
-        if not field.primary_key and (field.name not in OPTIONAL_COLUMNS or field.name in optional_columns)
+        if not field.primary_key and field.name != "category"
+        and (field.name not in OPTIONAL_COLUMNS or field.name in optional_columns)
     ]
     for source_id in sorted(events):
         event = events[source_id]
         values = {name: getattr(event, name) for name in fields}
-        stored, is_new = Event.objects.select_for_update().get_or_create(pk=source_id, defaults=values)
+        stored, is_new = Event.objects.select_for_update().get_or_create(
+            pk=source_id,
+            defaults={**values, "category": lambda: match_category(event.direction, categories)},
+        )
         if is_new:
             created += 1
         else:
             changed = {key: value for key, value in values.items() if getattr(stored, key) != value}
+            if "direction" in changed:
+                changed["category"] = match_category(event.direction, categories)
             if changed:
                 Event.objects.filter(pk=source_id).update(**changed)
                 updated += 1

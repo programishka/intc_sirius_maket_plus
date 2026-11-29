@@ -24,7 +24,7 @@ export function EventCard({ event, action, href, hide = [] }: {
   const state = eventStateLine(event);
 
   return (
-    <article className={styles.card} data-event-id={event.id} data-category={event.category}>
+    <article className={styles.card} data-event-id={event.id} data-category={event.category_color ?? event.category}>
       <CardCover event={event} direction={shows("direction")} price={shows("price")} />
       <div className={styles.body}>
         <CardWhen event={event} />

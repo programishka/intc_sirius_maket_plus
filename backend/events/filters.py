@@ -5,8 +5,7 @@ from zoneinfo import ZoneInfo
 
 from django.db.models import Q
 
-from .categories import CATEGORIES, event_category
-from .models import Event
+from .models import Category, Event
 
 
 MAX_QUERY_LENGTH = 100
@@ -71,6 +70,10 @@ def filtered_events(event_filter):
         "event_type__in": event_filter.types,
     }
     events = Event.objects.filter(**{lookup: values for lookup, values in conditions.items() if values})
+    if event_filter.category == Category.Color.NEUTRAL:
+        events = events.filter(category__isnull=True)
+    elif event_filter.category:
+        events = events.filter(category__slug=event_filter.category)
     if event_filter.query:
         events = events.filter(Q(title__icontains=event_filter.query) | Q(short_description__icontains=event_filter.query))
     if event_filter.period_from:
@@ -82,13 +85,6 @@ def filtered_events(event_filter):
         else:
             events = events.filter(starts_at__lt=_moscow_day_start(last_day + timedelta(days=1)))
     return events.order_by("starts_at", "source_id")
-
-
-def events_in_category(events, category):
-    """Оставляет события выбранной категории афиши; без категории — все, в прежнем порядке."""
-    if not category:
-        return events
-    return [event for event in events if event_category(event.direction) == category]
 
 
 def filter_options():
@@ -109,8 +105,8 @@ def _catalog_values(field):
 
 def _category(params):
     category = params.get("category", "")
-    if category and category not in CATEGORIES:
-        raise InvalidParameter("category", f"Допустимые значения: {', '.join(CATEGORIES)}.")
+    if category and category != Category.Color.NEUTRAL and not Category.objects.filter(slug=category).exists():
+        raise InvalidParameter("category", "Неизвестный код категории.")
     return category
 
 

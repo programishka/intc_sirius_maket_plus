@@ -1,9 +1,5 @@
 import type { EventCategory } from "./model";
 
-/** Категории вкладок афиши в порядке макета. */
-export const filterCategories = ["science", "tech", "business", "education", "sport"] as const;
-export type FilterCategory = Exclude<EventCategory, "neutral">;
-
 /** Группы меню «Фильтр»; ключ совпадает с параметром адреса и API. */
 export const filterGroups = ["format", "access", "price", "registration", "type", "status"] as const;
 export type FilterGroup = (typeof filterGroups)[number];
@@ -20,7 +16,7 @@ export const fixedFilterValues = {
 export const maxQueryLength = 100;
 
 export interface EventFilter {
-  category?: FilterCategory;
+  category?: string;
   values: Record<FilterGroup, string[]>;
   q: string;
   /** Календарные даты по Москве в формате YYYY-MM-DD; обе входят в период. */
@@ -39,7 +35,7 @@ export const emptyEventFilter: EventFilter = {
  * Фильтр афиши из параметров адреса. Неизвестную категорию, значения вне фиксированных списков,
  * несуществующие даты, обратный период и слишком длинный поиск отбрасывает, а не превращает в ошибку.
  */
-export function parseEventFilter(params: RawParams): EventFilter {
+export function parseEventFilter(params: RawParams, categories: readonly Pick<EventCategory, "slug">[]): EventFilter {
   const read = paramReader(params);
   const category = read("category")[0];
   const q = (read("q")[0] ?? "").trim();
@@ -48,7 +44,7 @@ export function parseEventFilter(params: RawParams): EventFilter {
   if (from && to && from > to) from = to = undefined;
 
   return {
-    category: filterCategories.find(known => known === category),
+    category: categories.find(known => known.slug === category)?.slug,
     values: Object.fromEntries(filterGroups.map(group => [group, groupValues(group, read(group))])) as EventFilter["values"],
     q: q.length <= maxQueryLength ? q : "",
     from,

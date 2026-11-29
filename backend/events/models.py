@@ -23,6 +23,37 @@ def validate_images(values):
         validate_image_url(value)
 
 
+class Category(models.Model):
+    class Color(models.TextChoices):
+        SCIENCE = "science", "Наука"
+        TECH = "tech", "Технологии"
+        BUSINESS = "business", "Бизнес"
+        EDUCATION = "education", "Образование"
+        SPORT = "sport", "Спорт"
+        NEUTRAL = "neutral", "Нейтральный"
+
+    name = models.CharField("Название", max_length=60, unique=True)
+    slug = models.SlugField("Код", unique=True)
+    color = models.CharField("Цвет", max_length=9, choices=Color)
+    order = models.PositiveSmallIntegerField("Порядок")
+    keywords = models.CharField("Ключевые слова", blank=True, help_text="Через запятую.")
+
+    class Meta:
+        verbose_name = "категория"
+        verbose_name_plural = "категории"
+        ordering = ("order", "name")
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(slug="neutral"),
+                name="category_slug_not_neutral",
+                violation_error_message="Код neutral зарезервирован для мероприятий без категории.",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
 class Event(models.Model):
     class Status(models.TextChoices):
         PLANNED = "Запланировано", "Запланировано"
@@ -43,6 +74,8 @@ class Event(models.Model):
     source_id = models.CharField("ID", primary_key=True, max_length=100)
     title = models.TextField("Название")
     direction = models.TextField("Направление")
+    category = models.ForeignKey(Category, verbose_name="Категория", null=True, blank=True,
+                                 on_delete=models.PROTECT, related_name="events")
     event_type = models.TextField("Тип события")
     starts_at = models.DateTimeField("Начало")
     ends_at = models.DateTimeField("Окончание")

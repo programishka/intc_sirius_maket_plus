@@ -12,7 +12,7 @@ from django.test import Client, TestCase, TransactionTestCase
 
 from events.admin import EventAdmin
 
-from events.models import Event
+from events.models import Category, Event
 
 from .test_import import csv_text, event_row, import_text
 
@@ -197,6 +197,40 @@ class EventListTests(AdminTestCase):
         # 04 starts at 01:30 MSK on 1 January, which is still 31 December in UTC.
         self.assertEqual(self.listed(starts_at__year="2026", starts_at__month="12"), ["01", "02"])
         self.assertEqual(self.listed(starts_at__year="2027", starts_at__month="1"), ["04", "03"])
+
+
+class CategoryAdminTests(AdminTestCase):
+    def setUp(self):
+        super().setUp()
+        import_text(csv_text(event_row("03", direction="Технологии и туризм"),
+                             event_row("09", title="Спорт будущего", direction="Спорт и технологии")))
+        self.sign_in()
+
+    def test_events_can_be_filtered_by_category(self):
+        tech = Category.objects.get(slug="tech")
+        response = self.client.get(LIST_URL, {"category__id__exact": tech.pk})
+        self.assertEqual([(event.pk, event.category.name) for event in response.context["cl"].result_list],
+                         [("03", "Технологии")])
+        self.assertContains(response, '<td class="field-category nowrap">Технологии</td>', html=True)
+
+    def test_form_can_set_and_clear_category(self):
+        tech = Category.objects.get(slug="tech")
+        response = self.client.post(f"{LIST_URL}add/", form_data(source_id="manual", category=tech.pk))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Event.objects.get(pk="manual").category, tech)
+        data = form_data(category="")
+        data.pop("source_id")
+        self.assertEqual(self.client.post(change_url("manual"), data).status_code, 302)
+        self.assertIsNone(Event.objects.get(pk="manual").category)
+
+    def test_used_category_has_event_count_and_cannot_be_deleted(self):
+        sport = Category.objects.get(slug="sport")
+        listing = self.client.get("/admin/events/category/")
+        self.assertEqual(next(row for row in listing.context["cl"].result_list if row == sport).event_count, 1)
+        response = self.client.post(f"/admin/events/category/{sport.pk}/delete/", {"post": "yes"})
+        self.assertContains(response, "Спорт будущего")
+        self.assertTrue(response.context["protected"])
+        self.assertEqual(Event.objects.get(pk="09").category, sport)
 
 
 class EventActionTests(AdminTestCase):

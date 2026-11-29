@@ -2,7 +2,8 @@ from datetime import datetime
 
 from django.test import TestCase
 
-from events.categories import event_category
+from events.categories import match_category
+from events.models import Category
 
 from .test_import import csv_text, event_row, import_text
 
@@ -29,13 +30,14 @@ class EventFeedTests(TestCase):
         self.assertEqual(self.client.get(self.url, {"limit": 1}).json(), cards[:1])
         card = cards[0]
         self.assertEqual(set(card), set(
-            "id title direction category event_type starts_at ends_at format city venue event_status "
+            "id title direction category category_color event_type starts_at ends_at format city venue event_status "
             "registration_status audience access price_type registration_deadline registration_url is_demo "
             "short_description images promo_image".split()
         ))
         self.assertIsNone(card["registration_deadline"])
         non_strings = {"registration_deadline", "is_demo", "images"}
         self.assertEqual(card["category"], "science")
+        self.assertEqual(card["category_color"], "science")
         self.assertTrue(all(isinstance(value, str) for key, value in card.items() if key not in non_strings))
         self.assertEqual(card["images"], [])
         self.assertEqual(card["promo_image"], "")
@@ -104,19 +106,60 @@ class EventCategoryTests(TestCase):
             "Наука и инновации": "science",
             "  СПОРТ будущего": "sport",
             "ит-решения": "tech",
-            "Культура и искусство": "neutral",
-            "": "neutral",
+            "Культура и искусство": None,
+            "": None,
         }
+        categories = list(Category.objects.all())
         for direction, category in expected.items():
             with self.subTest(direction=direction):
-                self.assertEqual(event_category(direction), category)
+                match = match_category(direction, categories)
+                self.assertEqual(match.slug if match else None, category)
 
     def test_category_in_feed_and_details(self):
         import_text(csv_text(event_row("10", direction="Биомедицина и фармацевтика"),
                              event_row("20", direction="Культура и искусство")))
-        feed = {card["id"]: card["category"] for card in self.client.get("/api/events/").json()}
-        self.assertEqual(feed, {"10": "science", "20": "neutral"})
-        self.assertEqual(self.client.get("/api/events/10/").json()["category"], "science")
+        feed = {card["id"]: (card["category"], card["category_color"])
+                for card in self.client.get("/api/events/").json()}
+        self.assertEqual(feed, {"10": ("science", "science"), "20": ("neutral", "neutral")})
+        event = self.client.get("/api/events/10/").json()
+        self.assertEqual((event["category"], event["category_color"]), ("science", "science"))
+
+
+class CategoryDirectoryTests(TestCase):
+    url = "/api/event-categories/"
+
+    def test_seeded_order_and_contract(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), [
+            {"slug": slug, "name": name, "color": slug} for slug, name in (
+                ("science", "Наука"), ("tech", "Технологии"), ("business", "Бизнес"),
+                ("education", "Образование"), ("sport", "Спорт"),
+            )
+        ])
+
+    def test_directory_order_and_filter_use_slug_not_color_or_direction(self):
+        Category.objects.filter(slug="sport").update(order=0)
+        Category.objects.create(name="Культура", slug="culture", color="neutral", order=5,
+                                keywords="культура, искусство")
+        Category.objects.create(name="Аналитика", slug="analytics", color="tech", order=5)
+        import_text(csv_text(event_row("01", direction="Искусство и дизайн"),
+                             event_row("02", direction="История города")))
+
+        self.assertEqual([category["slug"] for category in self.client.get(self.url).json()],
+                         ["sport", "science", "tech", "business", "education", "analytics", "culture"])
+        response = self.client.get("/api/events/", {"category": "culture"})
+        self.assertEqual(response.status_code, 200)
+        cards = response.json()
+        self.assertEqual([(card["id"], card["category"], card["category_color"]) for card in cards],
+                         [("01", "culture", "neutral")])
+        response = self.client.get("/api/events/", {"category": "neutral"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([card["id"] for card in response.json()], ["02"])
+
+        response = self.client.get("/api/events/", {"category": "unknown"})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("category", response.json())
 
 
 # Поля демонабора, которые участвуют в фильтрах: ID, направление, тип, начало, окончание,

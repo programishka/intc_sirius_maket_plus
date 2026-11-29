@@ -3,7 +3,7 @@
 import { useTransition, type FocusEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { EventFilter, FilterOptions } from "../entities/event/filter";
-import type { EventCardData } from "../entities/event/model";
+import type { EventCardData, EventCategory } from "../entities/event/model";
 import { EventCarousel } from "../widgets/event-carousel/EventCarousel";
 import { EventAfisha } from "./EventAfisha";
 import styles from "./event-program.module.css";
@@ -34,15 +34,16 @@ function revealCarouselControl(event: FocusEvent<HTMLDivElement>) {
   });
 }
 
-export function EventProgram({ upcoming, schedule, filter, filterOptions }: {
+export function EventProgram({ upcoming, schedule, filter, filterOptions, categories }: {
   upcoming: EventCardData[] | null;
   schedule: EventCardData[] | null;
   filter: EventFilter;
   filterOptions: FilterOptions;
+  categories: EventCategory[];
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const afisha = <EventAfisha events={schedule} filter={filter} filterOptions={filterOptions} />;
+  const afisha = <EventAfisha events={schedule} filter={filter} filterOptions={filterOptions} categories={categories} />;
 
   if (upcoming && upcoming.length > 0) {
     return (

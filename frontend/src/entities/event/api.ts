@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { emptyEventFilter, eventFilterSearchParams, fixedFilterValues, type EventFilter, type FilterOptions } from "./filter";
-import type { EventCardData, EventDetailsData } from "./model";
+import type { EventCardData, EventCategory, EventDetailsData } from "./model";
 
 const apiBase = () => process.env.DJANGO_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
@@ -30,6 +30,22 @@ export async function fetchEventFilterOptions(): Promise<FilterOptions> {
     console.error("Ошибка загрузки значений фильтров", error);
   }
   return { ...fixedFilterValues, access: [], price: [], type: [] };
+}
+
+/** Справочник в порядке вкладок. При сбое остаётся вкладка «Все события». */
+export async function fetchEventCategories(): Promise<EventCategory[]> {
+  try {
+    const url = new URL("/api/event-categories/", apiBase());
+    const response = await fetch(url, { signal: AbortSignal.timeout(10000), cache: "no-store" });
+    if (response.ok) {
+      const categories = await response.json();
+      if (Array.isArray(categories)) return categories;
+    }
+    console.error("Не удалось загрузить справочник категорий", response.status);
+  } catch (error) {
+    console.error("Не удалось загрузить справочник категорий", error);
+  }
+  return [];
 }
 
 export type EventLoadResult =

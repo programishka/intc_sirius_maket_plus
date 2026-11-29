@@ -1,4 +1,4 @@
-import { fetchEventFilterOptions, fetchEvents } from "../entities/event/api";
+import { fetchEventCategories, fetchEventFilterOptions, fetchEvents } from "../entities/event/api";
 import { parseEventFilter } from "../entities/event/filter";
 import { SiteHeader } from "../widgets/site-header/SiteHeader";
 import { EventProgram } from "./EventProgram";
@@ -9,18 +9,24 @@ export const dynamic = "force-dynamic";
 const afishaLimit = 50;
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-    const filter = parseEventFilter(await searchParams);
-    const [upcoming, schedule, filterOptions] = await Promise.all([
+    const params = await searchParams;
+    const categoryDirectory = fetchEventCategories();
+    const eventFilter = params.category
+        ? categoryDirectory.then(categories => parseEventFilter(params, categories))
+        : Promise.resolve(parseEventFilter(params, []));
+    const [upcoming, schedule, filterOptions, categories, filter] = await Promise.all([
         fetchEvents(),
-        fetchEvents(filter, afishaLimit),
+        eventFilter.then(filter => fetchEvents(filter, afishaLimit)),
         fetchEventFilterOptions(),
+        categoryDirectory,
+        eventFilter,
     ]);
     return (
         <>
             <SiteHeader />
 
             <main>
-                <EventProgram upcoming={upcoming} schedule={schedule} filter={filter} filterOptions={filterOptions} />
+                <EventProgram upcoming={upcoming} schedule={schedule} filter={filter} filterOptions={filterOptions} categories={categories} />
             </main>
         </>
     );

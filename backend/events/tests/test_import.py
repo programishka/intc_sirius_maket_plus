@@ -10,7 +10,7 @@ from django.core.management.base import CommandError
 from django.test import TestCase
 
 from events.management.commands.import_events import COLUMNS
-from events.models import Event
+from events.models import Category, Event
 
 
 def event_row(source_id="01", **overrides):
@@ -50,7 +50,7 @@ class ImportTests(TestCase):
         Event.objects.all().delete()
         import_text(content)
         self.assertEqual(Event.objects.values().get(), original)
-        self.assertEqual(len(original), 24)
+        self.assertEqual(len(original), 25)
         self.assertEqual(original["description_long"], "")
         self.assertEqual(original["title"], row["title"])
         self.assertEqual(original["description"], row["description"])
@@ -70,6 +70,33 @@ class ImportTests(TestCase):
         second = Event.objects.get(pk="02")
         self.assertIsNone(second.registration_deadline)
         self.assertIs(second.is_demo, False)
+
+    def test_category_follows_directory_order_and_keywords(self):
+        Category.objects.create(name="Культура", slug="culture", color="neutral", order=0,
+                                keywords="культура, ИСКУССТВО, наука")
+        import_text(csv_text(event_row("01", direction="Искусство и дизайн"),
+                             event_row("02", direction="  Наука-практика"),
+                             event_row("03", direction="История города")))
+        self.assertEqual(dict(Event.objects.values_list("pk", "category__slug")),
+                         {"01": "culture", "02": "culture", "03": None})
+
+    def test_repeat_import_preserves_manual_category_until_direction_changes(self):
+        initial = event_row("08", direction="ИТ и образование")
+        import_text(csv_text(initial))
+        event = Event.objects.get(pk="08")
+        self.assertEqual(event.category.slug, "tech")
+        event.category = Category.objects.get(slug="education")
+        event.save(update_fields=["category"])
+
+        self.assertIn("создано: 0, обновлено: 0", import_text(csv_text(initial)))
+        import_text(csv_text(initial | {"title": "Новое название"}))
+        event.refresh_from_db()
+        self.assertEqual(event.category.slug, "education")
+        self.assertEqual(event.title, "Новое название")
+
+        for direction, expected in (("Спорт и технологии", "sport"), ("История города", None)):
+            import_text(csv_text(initial | {"direction": direction}))
+            self.assertEqual(Event.objects.values_list("category__slug", flat=True).get(pk="08"), expected)
 
     def test_validation_before_any_write(self):
         first = event_row(program_demo="Доклад")

@@ -1,11 +1,17 @@
-/** Одна из пяти категорий афиши; вычисляется на бэкенде по первому слову направления. */
-export type EventCategory = "business" | "science" | "tech" | "education" | "sport" | "neutral";
+export type EventCategoryColor = "business" | "science" | "tech" | "education" | "sport" | "neutral";
+
+export interface EventCategory {
+  slug: string;
+  name: string;
+  color: EventCategoryColor;
+}
 
 export interface EventCardData {
   id: string;
   title: string;
   direction: string;
-  category: EventCategory;
+  category: string;
+  category_color?: EventCategoryColor;
   event_type: string;
   starts_at: string;
   ends_at: string;

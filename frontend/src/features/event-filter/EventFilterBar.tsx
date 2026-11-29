@@ -6,27 +6,18 @@ import * as Popover from "@radix-ui/react-popover";
 import * as ToggleGroup from "@radix-ui/react-toggle-group";
 import {
   emptyEventFilter,
-  filterCategories,
   filterGroups,
   isFilterEmpty,
   maxQueryLength,
   selectedValueCount,
   type EventFilter,
-  type FilterCategory,
   type FilterGroup,
   type FilterOptions,
 } from "../../entities/event/filter";
+import type { EventCategory } from "../../entities/event/model";
 import { DateRangePicker, type SelectedPeriod } from "../../shared/ui/date-range-picker/DateRangePicker";
 import { FilterChecklist, FilterMenu } from "./FilterMenu";
 import styles from "./event-filter.module.css";
-
-const categoryLabels: Record<FilterCategory, string> = {
-  science: "Наука",
-  tech: "Технологии",
-  business: "Бизнес",
-  education: "Образование",
-  sport: "Спорт",
-};
 
 const groupLabels: Record<FilterGroup, string> = {
   format: "Формат",
@@ -37,15 +28,16 @@ const groupLabels: Record<FilterGroup, string> = {
   status: "Статус события",
 };
 
-const allEvents = "all";
+const allEvents = "*";
 const moscow = { timeZone: "Europe/Moscow" } as const;
 const queryDate = new Intl.DateTimeFormat("sv-SE", { ...moscow, year: "numeric", month: "2-digit", day: "2-digit" });
 const shortDate = new Intl.DateTimeFormat("ru-RU", { ...moscow, dateStyle: "short" });
 
 /** Панель фильтров «Афиши». Условия фильтра хранятся в адресе страницы. */
-export function EventFilterBar({ filter, options, onChange }: {
+export function EventFilterBar({ filter, options, categories, onChange }: {
   filter: EventFilter;
   options: FilterOptions;
+  categories: EventCategory[];
   onChange: (next: EventFilter) => void;
 }) {
   const menusId = useId();
@@ -71,11 +63,11 @@ export function EventFilterBar({ filter, options, onChange }: {
         className={styles.categories}
         aria-label="Направление"
         value={filter.category ?? allEvents}
-        onValueChange={value => value && onChange({ ...filter, category: filterCategories.find(known => known === value) })}
+        onValueChange={value => value && onChange({ ...filter, category: value === allEvents ? undefined : value })}
       >
         <ToggleGroup.Item className={styles.category} value={allEvents}>Все события</ToggleGroup.Item>
-        {filterCategories.map(category => (
-          <ToggleGroup.Item key={category} className={styles.category} value={category}>{categoryLabels[category]}</ToggleGroup.Item>
+        {categories.map(({ slug, name }) => (
+          <ToggleGroup.Item key={slug} className={styles.category} value={slug}>{name}</ToggleGroup.Item>
         ))}
       </ToggleGroup.Root>
 

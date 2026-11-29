@@ -3,16 +3,17 @@
 import { useOptimistic, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { emptyEventFilter, eventFilterSearchParams, type EventFilter, type FilterOptions } from "../entities/event/filter";
-import type { EventCardData } from "../entities/event/model";
+import type { EventCardData, EventCategory } from "../entities/event/model";
 import { EventFilterBar } from "../features/event-filter/EventFilterBar";
 import { EventSchedule } from "../widgets/event-schedule/EventSchedule";
 import styles from "./event-program.module.css";
 
 /** «Афиша»: заголовок, панель фильтров и подборка по фильтру из адреса страницы. */
-export function EventAfisha({ events, filter, filterOptions }: {
+export function EventAfisha({ events, filter, filterOptions, categories }: {
   events: EventCardData[] | null;
   filter: EventFilter;
   filterOptions: FilterOptions;
+  categories: EventCategory[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -35,7 +36,7 @@ export function EventAfisha({ events, filter, filterOptions }: {
   return (
     <div className={styles.afisha}>
       <h2 className={styles.afishaTitle}>Афиша</h2>
-      <EventFilterBar filter={shownFilter} options={filterOptions} onChange={applyFilter} />
+      <EventFilterBar filter={shownFilter} options={filterOptions} categories={categories} onChange={applyFilter} />
       <div className={styles.afishaResults} aria-busy={pending}>
         {events === null ? (
           <div className={styles.afishaStatus}>

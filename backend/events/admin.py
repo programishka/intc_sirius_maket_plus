@@ -6,9 +6,10 @@ from django.conf import settings
 from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Count
 from django.utils.html import format_html
 
-from .models import Event, EventRegistration, validate_image_url
+from .models import Category, Event, EventRegistration, validate_image_url
 
 
 admin.site.site_header = "ИНТЦ «Сириус» · Администрирование"
@@ -87,15 +88,16 @@ class EventAdminForm(forms.ModelForm):
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
     form = EventAdminForm
-    list_display = ("title", "starts_at", "format", "event_status", "registration_status", "is_demo")
-    list_filter = ("event_status", "registration_status", "format", "is_demo", "starts_at")
+    list_display = ("title", "starts_at", "category", "format", "event_status", "registration_status", "is_demo")
+    list_filter = ("category", "event_status", "registration_status", "format", "is_demo", "starts_at")
+    list_select_related = ("category",)
     search_fields = ("title", "direction", "venue", "source_id")
     date_hierarchy = "starts_at"
     ordering = ("starts_at", "source_id")
     list_per_page = 50
     readonly_fields = ("cover_preview",)
     fieldsets = (
-        ("Основное", {"fields": ("source_id", "title", "direction", "event_type")}),
+        ("Основное", {"fields": ("source_id", "title", "direction", "category", "event_type")}),
         ("Время и место", {"fields": ("starts_at", "ends_at", "format", "city", "venue")}),
         ("Участие и регистрация", {"fields": (
             "event_status", "registration_status", "registration_deadline", "registration_url",
@@ -171,6 +173,20 @@ class EventAdmin(admin.ModelAdmin):
         # Site paths (/event-covers/…) live on the frontend, not on the admin host.
         src = f"{settings.SITE_URL}{obj.promo_image}" if obj.promo_image.startswith("/") else obj.promo_image
         return format_html('<img src="{}" alt="" style="max-width: 320px; max-height: 180px; border-radius: 8px">', src)
+
+
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    list_display = ("name", "slug", "color", "order", "event_count")
+    list_editable = ("order",)
+    prepopulated_fields = {"slug": ("name",)}
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(event_count=Count("events"))
+
+    @admin.display(description="Мероприятий", ordering="event_count")
+    def event_count(self, obj):
+        return obj.event_count
 
 
 @admin.register(EventRegistration)
