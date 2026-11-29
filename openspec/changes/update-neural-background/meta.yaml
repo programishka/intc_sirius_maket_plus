@@ -1,0 +1,5 @@
+status: draft     # draft | ready | in_progress | failed | postponed | cancelled
+priority: 100     # меньше — раньше
+depends_on:
+  - update-event-carousel-heading  # меняет добавленное им требование «Оформление секции карусели» и его фон на всю ширину
+  - add-ui-kit-event-card          # те же модули стилей карусели и подвала; нужны токены --color-canvas и --color-accent
