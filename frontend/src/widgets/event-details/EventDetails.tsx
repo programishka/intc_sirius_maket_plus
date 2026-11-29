@@ -3,6 +3,7 @@ import type { EventDetailsData } from "../../entities/event/model";
 import { EventRegistrationAction } from "../../features/event-registration/EventRegistrationDialog";
 import { Markdown } from "../../shared/ui/markdown/Markdown";
 import { EventCover } from "./EventCover";
+import { EventGallery } from "./EventGallery";
 import styles from "./event-details.module.css";
 
 const moscow = { timeZone: "Europe/Moscow" } as const;
@@ -29,21 +30,7 @@ export function EventDetails({ event }: { event: EventDetailsData }) {
             <Fact label="Участие" tone="warm" value={joinDistinct(event.access, event.price_type)} />
           </dl>
           <EventState event={event} />
-        </aside>
-
-        <article className={styles.content}>
-          <EventCover images={event.images} promoImage={event.promo_image} />
-          {event.source_url && <p className={styles.credit}>
-            Фото и материалы: <a href={event.source_url} target="_blank" rel="noopener noreferrer">новость ИНТЦ</a>
-          </p>}
-
-          <section className={styles.section} aria-labelledby="event-about">
-            <h2 id="event-about" className={styles.label} data-tone="navy">О событии</h2>
-            {event.short_description && <p className={styles.lead}>{event.short_description}</p>}
-            <Markdown className={styles.description}>{event.description}</Markdown>
-          </section>
-
-          {program.length > 0 && <section className={styles.section} aria-labelledby="event-program">
+          {program.length > 0 && <section className={styles.programSection} aria-labelledby="event-program">
             <h2 id="event-program" className={styles.label} data-tone="navy">Программа</h2>
             <p className={styles.programHours}>{schedule.hours}</p>
             <ol className={styles.program}>
@@ -52,6 +39,21 @@ export function EventDetails({ event }: { event: EventDetailsData }) {
               ))}
             </ol>
           </section>}
+        </aside>
+
+        <article className={styles.content}>
+          <EventCover images={event.images} promoImage={event.promo_image} />
+          {event.source_url && <p className={styles.credit}>
+            Фото и материалы: <a href={event.source_url} target="_blank" rel="noopener noreferrer">новость ИНТЦ</a>
+          </p>}
+          {event.images.length > 1 && <EventGallery photos={event.images.slice(1)} title={event.title} />}
+
+          <section className={styles.section} aria-labelledby="event-about">
+            <h2 id="event-about" className={styles.label} data-tone="navy">О событии</h2>
+            {event.short_description && <p className={styles.lead}>{event.short_description}</p>}
+            <Markdown className={styles.description}>{event.description_long || event.description}</Markdown>
+          </section>
+
         </article>
       </div>
     </div>

@@ -50,7 +50,8 @@ class ImportTests(TestCase):
         Event.objects.all().delete()
         import_text(content)
         self.assertEqual(Event.objects.values().get(), original)
-        self.assertEqual(len(original), 23)
+        self.assertEqual(len(original), 24)
+        self.assertEqual(original["description_long"], "")
         self.assertEqual(original["title"], row["title"])
         self.assertEqual(original["description"], row["description"])
         self.assertEqual(original["short_description"], row["short_description"])
@@ -110,3 +111,19 @@ class ImportTests(TestCase):
         event.refresh_from_db()
         self.assertEqual(event.images, [])
         self.assertEqual(event.promo_image, promo)
+
+    def test_long_description_can_be_set_kept_or_cleared(self):
+        markdown = "Вводный абзац.\n\n**«Проект»** делает приборы.\n\n- пункт\n"
+        import_text(csv_text(event_row(description_long=markdown), extra_columns=("description_long",)))
+        self.assertEqual(Event.objects.get().description_long, markdown)
+
+        self.assertIn("обновлено: 1", import_text(csv_text(event_row(title="Без длинного описания"))))
+        self.assertEqual(Event.objects.get().description_long, markdown)
+
+        import_text(csv_text(event_row(title="Без длинного описания", description_long=""), extra_columns=("description_long",)))
+        event = Event.objects.get()
+        self.assertEqual(event.description_long, "")
+        self.assertEqual(event.title, "Без длинного описания")
+
+        with self.assertRaisesRegex(CommandError, r"Строка \d+, поле description_long: недопустимый нулевой символ"):
+            import_text(csv_text(event_row(description_long="текст\x00"), extra_columns=("description_long",)))

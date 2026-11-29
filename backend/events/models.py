@@ -56,6 +56,7 @@ class Event(models.Model):
     registration_deadline = models.DateField(null=True, blank=True)
     short_description = models.TextField()
     description = models.TextField()
+    description_long = models.TextField(blank=True, default="")
     program_demo = models.TextField()
     source_url = models.URLField(max_length=2048)
     registration_url = models.URLField(max_length=2048, blank=True)

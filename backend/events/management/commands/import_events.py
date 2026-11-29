@@ -28,6 +28,8 @@ FIELD_NAMES = {
 MOSCOW = ZoneInfo("Europe/Moscow")
 FULL_TEXT_COLUMNS = {"description", "short_description", "program_demo"}
 IMAGE_COLUMNS = {"images", "promo_image"}
+OPTIONAL_TEXT_COLUMNS = {"description_long"}
+OPTIONAL_COLUMNS = IMAGE_COLUMNS | OPTIONAL_TEXT_COLUMNS
 
 
 def check_header(header):
@@ -37,10 +39,10 @@ def check_header(header):
         raise CommandError(f"Строка 1, проверьте заголовки: {', '.join(sorted(missing) + repeated)}.")
 
 
-def parse_event(row, line, image_columns):
+def parse_event(row, line, optional_columns):
     if None in row:
         raise CommandError(f"Строка {line}: лишние значения после последнего поля.")
-    for key in [*COLUMNS, *sorted(image_columns)]:
+    for key in [*COLUMNS, *sorted(optional_columns)]:
         if row[key] is None:
             raise CommandError(f"Строка {line}, поле {key}: значение отсутствует.")
         if "\x00" in row[key]:
@@ -61,15 +63,17 @@ def parse_event(row, line, image_columns):
         raise CommandError(f"Строка {line}, поле is_demo: ожидается true или false.")
     values["is_demo"] = flag == "true"
     values["registration_deadline"] = values["registration_deadline"] or None
-    if "images" in image_columns:
+    if "images" in optional_columns:
         try:
             values["images"] = json.loads(row["images"]) if row["images"].strip() else []
         except ValueError as exc:
             raise CommandError(f"Строка {line}, поле images: ожидается JSON-массив адресов.") from exc
         if not isinstance(values["images"], list):
             raise CommandError(f"Строка {line}, поле images: ожидается JSON-массив адресов.")
-    if "promo_image" in image_columns:
+    if "promo_image" in optional_columns:
         values["promo_image"] = row["promo_image"].strip()
+    if "description_long" in optional_columns:
+        values["description_long"] = row["description_long"]
     event = Event(**values)
     try:
         event.full_clean(validate_unique=False, validate_constraints=False)
@@ -88,24 +92,24 @@ def read_events(stream):
     reader = csv.DictReader(chain((first_line,), stream), strict=True)
     try:
         check_header(reader.fieldnames or [])
-        image_columns = IMAGE_COLUMNS.intersection(reader.fieldnames or [])
+        optional_columns = OPTIONAL_COLUMNS.intersection(reader.fieldnames or [])
         events = {}
         for row in reader:
-            event = parse_event(row, reader.line_num, image_columns)
+            event = parse_event(row, reader.line_num, optional_columns)
             if event.pk in events:
                 raise CommandError(f"Строка {reader.line_num}, поле id: повтор {event.pk}.")
             events[event.pk] = event
-        return events, image_columns
+        return events, optional_columns
     except csv.Error as exc:
         raise CommandError(f"Ошибка CSV около строки {reader.line_num + 1}: {exc}") from exc
 
 
 @transaction.atomic
-def save_events(events, image_columns):
+def save_events(events, optional_columns):
     created = updated = 0
     fields = [
         field.name for field in Event._meta.fields
-        if not field.primary_key and (field.name not in IMAGE_COLUMNS or field.name in image_columns)
+        if not field.primary_key and (field.name not in OPTIONAL_COLUMNS or field.name in optional_columns)
     ]
     for source_id in sorted(events):
         event = events[source_id]
@@ -122,7 +126,10 @@ def save_events(events, image_columns):
 
 
 class Command(BaseCommand):
-    help = "Импорт мероприятий из CSV (UTF-8). Необязательные колонки: images (JSON-массив), promo_image."
+    help = (
+        "Импорт мероприятий из CSV (UTF-8). Необязательные колонки: images (JSON-массив), promo_image, "
+        "description_long (Markdown). Без необязательной колонки сохранённое значение не меняется."
+    )
 
     def add_arguments(self, parser):
         parser.add_argument("path", help="Путь к файлу или - для стандартного ввода.")
@@ -131,8 +138,8 @@ class Command(BaseCommand):
         try:
             source = nullcontext(sys.stdin) if path == "-" else open(path, encoding="utf-8-sig", newline="")
             with source as stream:
-                events, image_columns = read_events(stream)
+                events, optional_columns = read_events(stream)
         except (OSError, UnicodeError) as exc:
             raise CommandError(f"Не удалось прочитать CSV: {exc}") from exc
-        created, updated = save_events(events, image_columns)
+        created, updated = save_events(events, optional_columns)
         self.stdout.write(f"Обработано: {len(events)}, создано: {created}, обновлено: {updated}.")

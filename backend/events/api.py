@@ -31,7 +31,7 @@ def event_list(request):
 
 class EventDetailsSerializer(EventCardSerializer):
     class Meta(EventCardSerializer.Meta):
-        fields = (*EventCardSerializer.Meta.fields, "description", "program_demo", "source_url")
+        fields = (*EventCardSerializer.Meta.fields, "description", "description_long", "program_demo", "source_url")
 
 
 @api_view(["GET"])

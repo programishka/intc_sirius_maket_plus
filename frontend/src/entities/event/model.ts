@@ -23,6 +23,7 @@ export interface EventCardData {
 
 export type EventDetailsData = EventCardData & {
   description: string;
+  description_long: string;
   program_demo: string;
   source_url: string;
 };

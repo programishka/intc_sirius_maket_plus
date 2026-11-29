@@ -125,16 +125,25 @@
 .lead { margin: 0; color: #1e282c; font-size: 18px; line-height: 1.45; }
 .description { font-size: 16px; }
 
-.programHours { margin: 0; color: #4e5b60; font-size: 16px; }
+.programSection {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e5e1;
+}
+.programSection > :not(.label) { justify-self: stretch; }
+.programHours { margin: 0; color: #4e5b60; font-size: 15px; }
 .program { margin: 0; padding: 0; list-style: none; }
 .program li {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  padding-block: 8px;
+  grid-template-columns: 36px minmax(0, 1fr);
+  padding-block: 7px;
   border-top: 1px solid #e2e5e1;
   color: #1e282c;
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.45;
 }
 .program li span { color: #2d2463; font-size: 14px; font-weight: 550; line-height: 1.7; font-variant-numeric: tabular-nums; }
 

@@ -52,20 +52,25 @@ class EventFeedTests(TestCase):
 class EventDetailsTests(TestCase):
     def test_any_status_full_fields_and_unknown_id(self):
         description = "Вводный абзац.\n\n### Темы обсуждения\n\n- Форматы\n- Безопасность\n"
+        long_description = "Первый абзац новости.\n\n**«Проект»** — разработка.\n"
         import_text(csv_text(
-            event_row("09", event_status="Завершено", registration_status="Закрыта", description=description),
-            event_row("12", event_status="Отменено"),
-            event_row("04"),
+            event_row("09", event_status="Завершено", registration_status="Закрыта", description=description,
+                      description_long=long_description),
+            event_row("12", event_status="Отменено", description_long=""),
+            event_row("04", description_long=""),
+            extra_columns=("description_long",),
         ))
         feed = self.client.get("/api/events/").json()
 
         finished = self.client.get("/api/events/09/")
         self.assertEqual(finished.status_code, 200)
         event = finished.json()
-        self.assertEqual(set(event), set(feed[0]) | {"description", "program_demo", "source_url"})
+        self.assertEqual(set(event), set(feed[0]) | {"description", "description_long", "program_demo", "source_url"})
         self.assertEqual(event["id"], "09")
         self.assertEqual(event["event_status"], "Завершено")
         self.assertEqual(event["description"], description)
+        self.assertEqual(event["description_long"], long_description)
+        self.assertNotIn("description_long", feed[0])
         self.assertEqual(event["program_demo"], "Лекция\nВопросы")
         self.assertEqual(event["source_url"], "https://example.org/news/1")
         self.assertIsNotNone(datetime.fromisoformat(event["starts_at"]).utcoffset())
@@ -73,6 +78,7 @@ class EventDetailsTests(TestCase):
         cancelled = self.client.get("/api/events/12/")
         self.assertEqual(cancelled.status_code, 200)
         self.assertEqual(cancelled.json()["event_status"], "Отменено")
+        self.assertEqual(cancelled.json()["description_long"], "")
 
         self.assertEqual(self.client.get("/api/events/999/").status_code, 404)
         self.assertEqual(self.client.get("/api/events/").json(), feed)
