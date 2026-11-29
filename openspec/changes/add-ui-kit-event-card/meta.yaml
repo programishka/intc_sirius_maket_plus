@@ -1,0 +1,4 @@
+status: draft     # draft | ready | in_progress | failed | postponed | cancelled
+priority: 100     # меньше — раньше
+depends_on:
+  - add-event-details-page  # новая карточка переносит его href, data-event-link и eventPagePath; токены применяются к его странице события
