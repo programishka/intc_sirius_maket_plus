@@ -1,3 +1,5 @@
+.home { --event-card-tint: 7%; }
+
 .program {
   --overlap: min(58svh, 520px);
   isolation: isolate;
@@ -23,8 +25,8 @@
   margin-top: calc(-1 * var(--overlap));
 }
 .afisha {
-  background: var(--color-surface);
-  box-shadow: 0 0 0 100vmax var(--color-surface);
+  background: var(--color-canvas);
+  box-shadow: 0 0 0 100vmax var(--color-canvas);
   clip-path: inset(0 -100vmax);
   padding-top: clamp(28px, 4vw, 68px);
 }

@@ -1,6 +1,15 @@
 .page {
+  position: relative;
+  isolation: isolate;
   padding-block: clamp(18px, 2.4vw, 24px) clamp(40px, 6vw, 72px);
   overflow-wrap: anywhere;
+}
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background: color-mix(in srgb, var(--event-accent) 7%, var(--color-canvas));
 }
 
 .back {
@@ -18,6 +27,10 @@
 .back:hover { background: var(--color-border); }
 
 .kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   margin: clamp(18px, 2.4vw, 24px) 0 0;
   color: var(--color-accent);
   font-size: 14px;

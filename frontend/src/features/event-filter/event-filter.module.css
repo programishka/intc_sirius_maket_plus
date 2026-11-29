@@ -38,7 +38,7 @@
   white-space: nowrap;
 }
 .category:hover:not(:disabled) { color: var(--color-accent); }
-.category[data-state="on"] { background: var(--color-surface-soft); }
+.category[data-state="on"] { background: #f3f2f9; }
 .category:focus-visible { outline-offset: -2px; }
 
 /* Кнопки справа */

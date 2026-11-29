@@ -1,24 +1,18 @@
 /* Карточка события по UI kit: фото сверху, светлое тело, кромка цвета направления. */
 .card {
-  --card-category: var(--color-category-neutral);
   container-type: inline-size;
   display: flex;
   flex-direction: column;
   height: 100%;
   overflow: hidden;
   overflow-wrap: anywhere;
-  border-top: 4px solid var(--card-category);
+  border-top: 4px solid var(--event-accent);
   border-radius: var(--radius-card);
   background: var(--color-surface);
+  background: color-mix(in srgb, var(--event-accent) var(--event-card-tint, 0%), var(--color-surface));
   color: var(--color-text);
   box-shadow: 0 1px 2px rgb(19 14 41 / 6%), 0 0 0 1px var(--color-border);
 }
-
-.card[data-category="business"] { --card-category: var(--color-category-business); }
-.card[data-category="science"] { --card-category: var(--color-category-science); }
-.card[data-category="tech"] { --card-category: var(--color-category-tech); }
-.card[data-category="education"] { --card-category: var(--color-category-education); }
-.card[data-category="sport"] { --card-category: var(--color-category-sport); }
 
 /* Фото: при отсутствии изображения остаётся однотонная область того же размера. */
 .cover {
@@ -50,7 +44,6 @@
   font-size: var(--text-label);
   font-weight: 500;
 }
-.direction { padding: 4px 14px; border: 1px solid currentColor; border-radius: var(--radius-pill); background: rgb(19 14 41 / 30%); }
 .price { margin-left: auto; text-shadow: 0 1px 2px rgb(19 14 41 / 50%); }
 
 .body {
@@ -77,10 +70,16 @@
 .format[data-format="hybrid"] { background: var(--color-format-hybrid); }
 
 .state { margin: 12px 0 0; font-size: 16px; font-weight: 500; }
-.state[data-tone="open"] { color: var(--color-state-open); }
+.state[data-tone="open"] {
+  color: var(--color-state-open);
+  color: color-mix(in srgb, var(--color-state-open), var(--color-text) var(--event-card-tint, 0%));
+}
 .state[data-tone="soon"] { color: var(--color-state-soon); }
 .state[data-tone="closed"] { color: var(--color-state-closed); }
-.state[data-tone="moved"] { color: var(--color-state-moved); }
+.state[data-tone="moved"] {
+  color: var(--color-state-moved);
+  color: color-mix(in srgb, var(--color-state-moved), var(--color-text) var(--event-card-tint, 0%));
+}
 .state[data-tone="cancelled"] { color: var(--color-state-cancelled); }
 
 .title { margin: 4px 0 0; font-size: 22px; font-weight: 500; line-height: 1.12; }

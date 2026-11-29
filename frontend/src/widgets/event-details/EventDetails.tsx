@@ -1,4 +1,5 @@
 import Link from "next/link";
+import accentStyles from "../../entities/event/event-accent.module.css";
 import type { EventDetailsData } from "../../entities/event/model";
 import { EventRegistrationAction } from "../../features/event-registration/EventRegistrationDialog";
 import { Markdown } from "../../shared/ui/markdown/Markdown";
@@ -17,9 +18,12 @@ export function EventDetails({ event }: { event: EventDetailsData }) {
   const program = programItems(event.program_demo);
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${accentStyles.accent}`} data-category={event.category_color ?? event.category}>
       <Link className={styles.back} href="/">← К афише</Link>
-      <p className={styles.kicker}>{event.event_type} / {event.direction}</p>
+      <p className={styles.kicker}>
+        <span>{event.event_type} /</span>
+        <span className={accentStyles.direction}>{event.direction}</span>
+      </p>
       <h1 className={styles.title}>{event.title}</h1>
 
       <div className={styles.layout}>

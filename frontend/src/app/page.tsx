@@ -2,6 +2,7 @@ import { fetchEventCategories, fetchEventFilterOptions, fetchEvents } from "../e
 import { parseEventFilter } from "../entities/event/filter";
 import { SiteHeader } from "../widgets/site-header/SiteHeader";
 import { EventProgram } from "./EventProgram";
+import styles from "./event-program.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         <>
             <SiteHeader />
 
-            <main>
+            <main className={styles.home}>
                 <EventProgram upcoming={upcoming} schedule={schedule} filter={filter} filterOptions={filterOptions} categories={categories} />
             </main>
         </>
