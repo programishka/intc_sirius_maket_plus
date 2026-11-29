@@ -13,7 +13,7 @@ type FilterValuesProps = {
 /** Выпадающее меню одной группы условий; меню не закрывается после отметки, чтобы выбрать несколько значений. */
 export function FilterMenu({ label, values, selected, onToggle }: FilterValuesProps) {
   return (
-    <DropdownMenu.Root>
+    <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger className={styles.menuTrigger} data-active={selected.length > 0 || undefined}>
         {label}
         {selected.length > 0 && <span className={styles.menuCount}>{selected.length}</span>}

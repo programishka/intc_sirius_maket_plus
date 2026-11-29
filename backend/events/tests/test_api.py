@@ -191,6 +191,9 @@ class EventFilterTests(TestCase):
         self.assertEqual(self.ids({"from": "2026-12-20"}), ["08", "06", "05", "10"])
         self.assertEqual(self.ids({"to": "2026-12-05"}), ["04", "02"])
 
+    def test_period_accepts_first_and_last_iso_dates(self):
+        self.assertEqual(self.ids({"from": "0001-01-01", "to": "9999-12-31"}), self.ids({}))
+
     def test_invalid_parameters(self):
         for params in ({"category": "culture"}, {"from": "2026-13-01"}, {"to": "20261201"},
                        {"from": "2026-12-10", "to": "2026-12-09"}, {"format": "Оффлайн"}, {"registration": "Да"}, {"status": "Архив"}, {"q": "я" * 101}):

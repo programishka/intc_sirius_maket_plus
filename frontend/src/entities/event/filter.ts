@@ -93,8 +93,7 @@ function groupValues(group: FilterGroup, raw: string[]): string[] {
 }
 
 function validDate(raw: string | undefined): string | undefined {
-  if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return undefined;
-  const [year, month, day] = raw.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day ? raw : undefined;
+  if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw) || raw.startsWith("0000-")) return undefined;
+  const date = new Date(`${raw}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(raw) ? raw : undefined;
 }

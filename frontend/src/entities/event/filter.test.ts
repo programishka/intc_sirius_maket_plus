@@ -39,6 +39,12 @@ describe("parseEventFilter", () => {
     assert.deepEqual(filter.values.type, []);
     assert.equal(filter.q, "Сириус");
   });
+
+  it("сохраняет крайние даты, которые принимает каталог", () => {
+    const params = new URLSearchParams("from=0001-01-01&to=9999-12-31");
+    assert.equal(eventFilterSearchParams(parseEventFilter(params)).toString(), params.toString());
+    assert.equal(parseEventFilter({ from: "0000-01-01" }).from, undefined);
+  });
 });
 
 describe("eventFilterSearchParams", () => {

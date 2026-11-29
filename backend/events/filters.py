@@ -76,7 +76,11 @@ def filtered_events(event_filter):
     if event_filter.period_from:
         events = events.filter(ends_at__gte=_moscow_day_start(event_filter.period_from))
     if event_filter.period_to:
-        events = events.filter(starts_at__lt=_moscow_day_start(event_filter.period_to + timedelta(days=1)))
+        last_day = event_filter.period_to
+        if last_day == date.max:
+            events = events.filter(starts_at__lte=datetime.combine(last_day, time.max, tzinfo=MOSCOW))
+        else:
+            events = events.filter(starts_at__lt=_moscow_day_start(last_day + timedelta(days=1)))
     return events.order_by("starts_at", "source_id")
 
 
