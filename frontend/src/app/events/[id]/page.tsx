@@ -21,8 +21,9 @@ async function RelatedEvents({ id, eventType }: { id: string; eventType: string 
   const limit = 3;
   const filter = { ...emptyEventFilter, values: { ...emptyEventFilter.values, type: [eventType] } };
   const matches = await fetchEvents(filter, limit + 1);
-  const related = matches?.filter(event => event.id !== id).slice(0, limit);
-  return related?.length ? <RelatedEventCards events={related} /> : null;
+  if (!Array.isArray(matches)) return null;
+  const related = matches.filter(event => event.id !== id).slice(0, limit);
+  return related.length ? <RelatedEventCards events={related} /> : null;
 }
 
 export default async function EventPage({ params }: EventPageProps) {
