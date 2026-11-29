@@ -23,8 +23,10 @@ CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
 
 ROOT_URLCONF = "config.urls"
 INSTALLED_APPS = [
+    "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
+    "django.contrib.messages",
     "django.contrib.sessions",
     "django.contrib.staticfiles",
     "rest_framework",
@@ -38,6 +40,21 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "config.middleware.moscow_time_for_admin",
+]
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
 ]
 DATABASES = {
     "default": {
@@ -52,8 +69,13 @@ DATABASES = {
 }
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    # Параметр ?format= — фильтр афиши по формату события, а не выбор рендерера.
+    "URL_FORMAT_OVERRIDE": None,
 }
 USE_TZ = True
+LANGUAGE_CODE = "ru"
+# Public site address for the admin's "view on site" links.
+SITE_URL = os.environ.get("DJANGO_SITE_URL", "http://localhost:3000").rstrip("/")
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "backend"
 STATIC_URL = "/static/"

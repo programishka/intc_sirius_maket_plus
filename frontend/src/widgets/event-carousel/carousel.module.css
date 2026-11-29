@@ -3,30 +3,12 @@
   isolation: isolate;
   margin-top: clamp(48px, 8vw, 108px);
   padding: clamp(24px, 3vw, 42px) clamp(12px, 3vw, 38px) 12px;
-  /* Декоративный тёмный фон афиши: в UI kit не описан, остаётся как был. */
-  background: #10274b;
+  /* Светлый фон в цвет страницы; на нём фиолетовая сеть. */
+  background: var(--color-canvas);
   /* The base color reaches the window edges without widening the scroll area, like the schedule. */
-  box-shadow: 0 0 0 100vmax #10274b;
+  box-shadow: 0 0 0 100vmax var(--color-canvas);
   clip-path: inset(0 -100vmax);
-  color: var(--color-surface);
-}
-.neuralBackground {
-  position: absolute;
-  /* The canvas needs the real window width; body clips the scrollbar-wide overflow. */
-  inset: 0 calc(50% - 50vw);
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  background:
-    linear-gradient(120deg, rgb(12 22 55 / 76%), rgb(7 43 87 / 55%)),
-    url("/event-covers/promo.webp") center / cover;
-}
-.neuralBackground[data-live="true"] {
-  /* Декоративный градиент фона афиши вне UI kit. */
-  background:
-    radial-gradient(ellipse at 85% 40%, #0b657e, transparent 64%),
-    radial-gradient(ellipse at 48% 85%, #103b6c, transparent 64%),
-    linear-gradient(135deg, #122044, #063f67);
+  color: var(--color-text);
 }
 .section h2 { font-size: clamp(32px, 4.3vw, 64px); font-weight: 480; letter-spacing: -.055em; line-height: 1.05; text-align: center; }
 .stage {
@@ -43,8 +25,7 @@
 .stage[data-dragging="true"] { cursor: grabbing; }
 .stage[data-dragging="true"] .slot { transition: none; }
 .controls { display: flex; justify-content: center; align-items: center; gap: 18px; margin: 4px 0 14px; }
-/* Светлый счётчик на декоративном тёмном фоне вне UI kit. */
-.controls span { font-size: 14px; font-variant-numeric: tabular-nums; color: #e1ecf8; }
+.controls span { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
 .controls button { border-radius: 50%; width: 44px; height: 44px; padding: 0; font-size: 22px; }
 @media (max-height: 760px) {
   .stage { padding-block: 20px 12px; }

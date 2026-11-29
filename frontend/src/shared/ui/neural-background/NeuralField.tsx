@@ -1,12 +1,21 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { AdditiveBlending, DynamicDrawUsage, MathUtils, Vector3, type BufferGeometry } from "three";
-import styles from "./carousel.module.css";
+import { AdditiveBlending, Color, DynamicDrawUsage, MathUtils, NormalBlending, Vector3, type BufferGeometry } from "three";
+import styles from "./neural-background.module.css";
 
-const nodeCount = 116;
+const cameraDistance = 13;
 const focus = new Vector3();
+
+/**
+ * Число узлов растёт с шириной слоя: 116 при пропорции прежней карусели (1.7), не больше 220,
+ * чтобы попарный расчёт связей оставался в пределах ~24 тыс. пар за кадр. Шаг 20 не даёт
+ * пересоздавать поле на каждом пикселе ресайза.
+ */
+function nodeCountFor(aspect: number) {
+  return MathUtils.clamp(Math.round(116 * aspect / 1.7 / 20) * 20, 116, 220);
+}
 
 const pointVertex = `
   uniform float pixelRatio;
@@ -25,6 +34,9 @@ const pointVertex = `
 `;
 
 const pointFragment = `
+  uniform vec3 farColor;
+  uniform vec3 nearColor;
+  uniform float opacity;
   varying float blur;
   varying float activity;
 
@@ -33,8 +45,8 @@ const pointFragment = `
     float halo = exp(-radius * radius * 5.5) * (1.0 - smoothstep(0.78, 1.0, radius));
     float core = 1.0 - smoothstep(0.24, 0.40, radius);
     float strength = mix(halo * 0.36 + core * 0.84, halo * 0.33, blur);
-    vec3 color = mix(vec3(0.24, 0.68, 1.0), vec3(0.68, 0.96, 1.0), (1.0 - blur) * (0.55 + 0.45 * activity));
-    gl_FragColor = vec4(color, strength);
+    vec3 color = mix(farColor, nearColor, (1.0 - blur) * (0.55 + 0.45 * activity));
+    gl_FragColor = vec4(color, strength * opacity);
   }
 `;
 
@@ -48,21 +60,37 @@ const linkVertex = `
 `;
 
 const linkFragment = `
+  uniform vec3 linkColor;
+  uniform float opacity;
   varying float light;
-  void main() { gl_FragColor = vec4(0.40, 0.75, 1.0, light); }
+  void main() { gl_FragColor = vec4(linkColor, light * opacity); }
 `;
+
+/** Цвета сети. Светлые узлы складываются с тёмным фоном, фиолетовые ложатся поверх светлого. */
+type Palette = { far: Color; near: Color; link: Color; opacity: number; blending: typeof AdditiveBlending | typeof NormalBlending };
+
+const glowPalette: Palette = {
+  far: new Color(0.24, 0.68, 1.0), near: new Color(0.68, 0.96, 1.0), link: new Color(0.40, 0.75, 1.0),
+  opacity: 1, blending: AdditiveBlending,
+};
+
+function accentPalette(accent: string): Palette {
+  const color = new Color(accent);
+  return { far: color, near: color, link: color, opacity: 0.55, blending: NormalBlending };
+}
 
 type Pointer = { x: number; y: number; active: boolean };
 
-function createField() {
+/** Узлы задаются в долях экрана (с небольшим выходом за край), поэтому края заполнены так же, как центр. */
+function createField(nodeCount: number) {
   let seed = 521;
   function random() {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
     return seed / 4294967296;
   }
   const nodes = Array.from({ length: nodeCount }, (_, index) => ({
-    x: random() * 1.2 - 0.6,
-    y: random() * 1.2 - 0.6,
+    sx: random() * 1.1 - 0.55,
+    sy: random() * 1.1 - 0.55,
     z: index % 3 === 0 ? (random() - 0.5) * 1.8 : random() * 9 - 4.8,
     phase: random() * Math.PI * 2,
   }));
@@ -77,11 +105,17 @@ function createField() {
   };
 }
 
-function NeuralField({ pointer }: { pointer: RefObject<Pointer> }) {
+function NeuralField({ pointer, palette }: { pointer: RefObject<Pointer>; palette: Palette }) {
   const particles = useRef<BufferGeometry>(null);
   const connections = useRef<BufferGeometry>(null);
-  const field = useMemo(createField, []);
-  const uniforms = useMemo(() => ({ pixelRatio: { value: 1 } }), []);
+  const aspect = useThree(state => state.size.width / Math.max(1, state.size.height));
+  const nodeCount = nodeCountFor(aspect);
+  const field = useMemo(() => createField(nodeCount), [nodeCount]);
+  const uniforms = useMemo(() => ({
+    pixelRatio: { value: 1 },
+    farColor: { value: palette.far }, nearColor: { value: palette.near }, opacity: { value: palette.opacity },
+  }), [palette]);
+  const linkUniforms = useMemo(() => ({ linkColor: { value: palette.link }, opacity: { value: palette.opacity } }), [palette]);
   const cursor = useRef(new Vector3());
 
   useFrame(({ camera, viewport, clock, gl }, delta) => {
@@ -98,9 +132,11 @@ function NeuralField({ pointer }: { pointer: RefObject<Pointer> }) {
 
     for (let index = 0; index < nodes.length; index++) {
       const node = nodes[index];
-      const x = node.x * width + Math.sin(node.phase + time * 0.42) * 0.34;
-      const y = node.y * height + Math.cos(node.phase + time * 0.51) * 0.30;
       const z = node.z + Math.sin(node.phase + time * 0.32) * 0.38;
+      // Видимая область растёт с удалённостью от камеры: так узел любой глубины остаётся в своей доле экрана.
+      const depth = (cameraDistance - z) / cameraDistance;
+      const x = node.sx * width * depth + Math.sin(node.phase + time * 0.42) * 0.34;
+      const y = node.sy * height * depth + Math.cos(node.phase + time * 0.51) * 0.30;
       const dx = cursor.current.x - x;
       const dy = cursor.current.y - y;
       const distance = Math.hypot(dx, dy, z * 0.65);
@@ -142,36 +178,43 @@ function NeuralField({ pointer }: { pointer: RefObject<Pointer> }) {
 
   return (
     <>
-      <lineSegments frustumCulled={false}>
+      <lineSegments key={`links-${nodeCount}`} frustumCulled={false}>
         <bufferGeometry ref={connections}>
           <bufferAttribute attach="attributes-position" args={[field.links, 3]} usage={DynamicDrawUsage} />
           <bufferAttribute attach="attributes-aLight" args={[field.light, 1]} usage={DynamicDrawUsage} />
         </bufferGeometry>
-        <shaderMaterial vertexShader={linkVertex} fragmentShader={linkFragment} transparent depthWrite={false} blending={AdditiveBlending} />
+        <shaderMaterial key={palette.blending} uniforms={linkUniforms} vertexShader={linkVertex} fragmentShader={linkFragment} transparent depthWrite={false} blending={palette.blending} />
       </lineSegments>
-      <points frustumCulled={false} renderOrder={1}>
+      <points key={`points-${nodeCount}`} frustumCulled={false} renderOrder={1}>
         <bufferGeometry ref={particles}>
           <bufferAttribute attach="attributes-position" args={[field.points, 3]} usage={DynamicDrawUsage} />
           <bufferAttribute attach="attributes-aSize" args={[field.sizes, 1]} />
           <bufferAttribute attach="attributes-aActivity" args={[field.activity, 1]} usage={DynamicDrawUsage} />
         </bufferGeometry>
-        <shaderMaterial uniforms={uniforms} vertexShader={pointVertex} fragmentShader={pointFragment} transparent depthWrite={false} blending={AdditiveBlending} />
+        <shaderMaterial key={palette.blending} uniforms={uniforms} vertexShader={pointVertex} fragmentShader={pointFragment} transparent depthWrite={false} blending={palette.blending} />
       </points>
     </>
   );
 }
 
-export function NeuralBackground() {
+/**
+ * Слой сети: заполняет родительскую секцию на всю ширину окна и слушает указатель на ней.
+ * `invert` — светлый режим: узлы и связи цвета акцента UI kit на светлом фоне.
+ */
+export function NeuralLayer({ invert = false }: { invert?: boolean }) {
   const surface = useRef<HTMLDivElement>(null);
   const pointer = useRef<Pointer>({ x: 0, y: 0, active: false });
   const [animate, setAnimate] = useState(false);
   const [visible, setVisible] = useState(true);
   const [ready, setReady] = useState(false);
+  const [accent, setAccent] = useState<string | null>(null);
+  const palette = useMemo(() => invert && accent ? accentPalette(accent) : glowPalette, [invert, accent]);
 
   useEffect(() => {
     const layer = surface.current;
     const section = layer?.parentElement;
     if (!layer || !section) return;
+    setAccent(getComputedStyle(layer).getPropertyValue("--color-accent").trim() || null);
 
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let supportsWebGL: boolean | undefined;
@@ -215,11 +258,11 @@ export function NeuralBackground() {
   }, []);
 
   return (
-    <div ref={surface} className={styles.neuralBackground} data-live={animate && ready} aria-hidden="true">
-      {animate && <Canvas camera={{ position: [0, 0, 13], fov: 47 }} dpr={[1, 1.5]}
+    <div ref={surface} className={styles.layer} data-live={animate && ready} aria-hidden="true">
+      {animate && (!invert || accent) && <Canvas camera={{ position: [0, 0, cameraDistance], fov: 47 }} dpr={[1, 1.5]}
         frameloop={visible ? "always" : "never"} fallback={null} onCreated={() => setReady(true)}
         gl={{ alpha: true, antialias: false, powerPreference: "low-power" }}>
-        <NeuralField pointer={pointer} />
+        <NeuralField pointer={pointer} palette={palette} />
       </Canvas>}
     </div>
   );

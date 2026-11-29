@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { DayPicker, type DateRange } from "@daypicker/react";
 import { ru } from "@daypicker/react/locale/ru";
@@ -16,9 +16,11 @@ export type SelectedPeriod = { from: Date; to: Date };
 type DateRangePickerProps = {
   value?: SelectedPeriod;
   onChange: (period: SelectedPeriod | undefined) => void;
+  /** Своя кнопка открытия календаря; по умолчанию — текстовая кнопка с выбранным периодом. */
+  trigger?: ReactElement;
 };
 
-export function DateRangePicker({ value, onChange }: DateRangePickerProps) {
+export function DateRangePicker({ value, onChange, trigger }: DateRangePickerProps) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<DateRange>();
   const period = draft?.from && draft.to ? { from: draft.from, to: draft.to } : undefined;
@@ -39,9 +41,11 @@ export function DateRangePicker({ value, onChange }: DateRangePickerProps) {
   return (
     <Popover.Root open={open} onOpenChange={changeOpen}>
       <Popover.Trigger asChild>
-        <button type="button">
-          {value ? `Период: ${formatDate.formatRange(value.from, value.to)}` : "Выбрать период"}
-        </button>
+        {trigger ?? (
+          <button type="button">
+            {value ? `Период: ${formatDate.formatRange(value.from, value.to)}` : "Выбрать период"}
+          </button>
+        )}
       </Popover.Trigger>
 
       <Popover.Portal>

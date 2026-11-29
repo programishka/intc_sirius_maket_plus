@@ -25,45 +25,52 @@ def validate_images(values):
 
 class Event(models.Model):
     class Status(models.TextChoices):
-        PLANNED = "Запланировано"
-        MOVED = "Перенесено"
-        FINISHED = "Завершено"
-        CANCELLED = "Отменено"
+        PLANNED = "Запланировано", "Запланировано"
+        MOVED = "Перенесено", "Перенесено"
+        FINISHED = "Завершено", "Завершено"
+        CANCELLED = "Отменено", "Отменено"
 
     class Format(models.TextChoices):
-        OFFLINE = "Офлайн"
-        ONLINE = "Онлайн"
-        HYBRID = "Гибрид"
+        OFFLINE = "Офлайн", "Офлайн"
+        ONLINE = "Онлайн", "Онлайн"
+        HYBRID = "Гибрид", "Гибрид"
 
     class Registration(models.TextChoices):
-        OPEN = "Открыта"
-        CLOSED = "Закрыта"
-        SOON = "Скоро"
+        OPEN = "Открыта", "Открыта"
+        CLOSED = "Закрыта", "Закрыта"
+        SOON = "Скоро", "Скоро"
 
-    source_id = models.CharField(primary_key=True, max_length=100)
-    title = models.TextField()
-    direction = models.TextField()
-    event_type = models.TextField()
-    starts_at = models.DateTimeField()
-    ends_at = models.DateTimeField()
-    format = models.CharField(choices=Format)
-    city = models.TextField()
-    venue = models.TextField()
-    audience = models.TextField()
-    access = models.TextField()
-    price_type = models.TextField()
-    event_status = models.CharField(choices=Status)
-    registration_status = models.CharField(choices=Registration)
-    registration_deadline = models.DateField(null=True, blank=True)
-    short_description = models.TextField()
-    description = models.TextField()
-    description_long = models.TextField(blank=True, default="")
-    program_demo = models.TextField()
-    source_url = models.URLField(max_length=2048)
-    registration_url = models.URLField(max_length=2048, blank=True)
-    is_demo = models.BooleanField()
-    images = models.JSONField(default=list, blank=True, validators=[validate_images])
-    promo_image = models.CharField(max_length=2048, blank=True, validators=[validate_image_url])
+    source_id = models.CharField("ID", primary_key=True, max_length=100)
+    title = models.TextField("Название")
+    direction = models.TextField("Направление")
+    event_type = models.TextField("Тип события")
+    starts_at = models.DateTimeField("Начало")
+    ends_at = models.DateTimeField("Окончание")
+    format = models.CharField("Формат", choices=Format)
+    city = models.TextField("Город")
+    venue = models.TextField("Площадка")
+    audience = models.TextField("Аудитория")
+    access = models.TextField("Доступ")
+    price_type = models.TextField("Стоимость")
+    event_status = models.CharField("Статус события", choices=Status)
+    registration_status = models.CharField("Регистрация", choices=Registration)
+    registration_deadline = models.DateField("Срок регистрации", null=True, blank=True)
+    short_description = models.TextField("Краткое описание")
+    description = models.TextField("Описание")
+    description_long = models.TextField("Длинное описание (Markdown)", blank=True, default="")
+    program_demo = models.TextField("Программа")
+    source_url = models.URLField("Ссылка на источник", max_length=2048)
+    registration_url = models.URLField("Ссылка на регистрацию", max_length=2048, blank=True)
+    is_demo = models.BooleanField("Демо")
+    images = models.JSONField("Галерея", default=list, blank=True, validators=[validate_images])
+    promo_image = models.CharField("Обложка", max_length=2048, blank=True, validators=[validate_image_url])
+
+    class Meta:
+        verbose_name = "мероприятие"
+        verbose_name_plural = "мероприятия"
+
+    def __str__(self):
+        return self.title
 
 
 class EventRegistration(models.Model):

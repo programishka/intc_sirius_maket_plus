@@ -1,11 +1,15 @@
 import { cache } from "react";
+import { emptyEventFilter, eventFilterSearchParams, fixedFilterValues, type EventFilter, type FilterOptions } from "./filter";
 import type { EventCardData, EventDetailsData } from "./model";
 
 const apiBase = () => process.env.DJANGO_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
-export async function fetchEvents(): Promise<EventCardData[] | null> {
+/** Подборка событий по фильтру афиши; без фильтра — ближайшие предстоящие. */
+export async function fetchEvents(filter: EventFilter = emptyEventFilter, limit = 10): Promise<EventCardData[] | null> {
   try {
-    const url = new URL("/api/events/?limit=10", apiBase());
+    const params = eventFilterSearchParams(filter);
+    params.append("limit", String(limit));
+    const url = new URL(`/api/events/?${params}`, apiBase());
     const response = await fetch(url, { signal: AbortSignal.timeout(10000), cache: "no-store" });
     if (response.ok) return await response.json();
     console.error("Ошибка загрузки мероприятий", response.status);
@@ -13,6 +17,19 @@ export async function fetchEvents(): Promise<EventCardData[] | null> {
     console.error("Ошибка загрузки мероприятий", error);
   }
   return null;
+}
+
+/** Значения меню фильтров. Если запрос не удался, остаются фиксированные списки и пустые группы каталога. */
+export async function fetchEventFilterOptions(): Promise<FilterOptions> {
+  try {
+    const url = new URL("/api/event-filters/", apiBase());
+    const response = await fetch(url, { signal: AbortSignal.timeout(10000), cache: "no-store" });
+    if (response.ok) return await response.json();
+    console.error("Ошибка загрузки значений фильтров", response.status);
+  } catch (error) {
+    console.error("Ошибка загрузки значений фильтров", error);
+  }
+  return { ...fixedFilterValues, access: [], price: [], type: [] };
 }
 
 export type EventLoadResult =

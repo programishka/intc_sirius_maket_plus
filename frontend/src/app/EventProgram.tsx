@@ -2,9 +2,10 @@
 
 import { useTransition, type FocusEvent } from "react";
 import { useRouter } from "next/navigation";
+import type { EventFilter, FilterOptions } from "../entities/event/filter";
 import type { EventCardData } from "../entities/event/model";
 import { EventCarousel } from "../widgets/event-carousel/EventCarousel";
-import { EventSchedule } from "../widgets/event-schedule/EventSchedule";
+import { EventAfisha } from "./EventAfisha";
 import styles from "./event-program.module.css";
 
 // On short screens, reveal the carousel controls before pinning the panel.
@@ -33,32 +34,39 @@ function revealCarouselControl(event: FocusEvent<HTMLDivElement>) {
   });
 }
 
-export function EventProgram({ events }: { events: EventCardData[] | null }) {
+export function EventProgram({ upcoming, schedule, filter, filterOptions }: {
+  upcoming: EventCardData[] | null;
+  schedule: EventCardData[] | null;
+  filter: EventFilter;
+  filterOptions: FilterOptions;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const afisha = <EventAfisha events={schedule} filter={filter} filterOptions={filterOptions} />;
 
-  if (events && events.length > 0) {
+  if (upcoming && upcoming.length > 0) {
     return (
       <div className={styles.program}>
         <div className={styles.intro}>
           <div className={styles.panel} ref={observePanelHeight} onFocusCapture={revealCarouselControl}>
-            <EventCarousel events={events} />
+            <EventCarousel events={upcoming} />
           </div>
         </div>
-        <div className={styles.paper}>
-          <EventSchedule events={events} />
-        </div>
+        <div className={styles.paper}>{afisha}</div>
       </div>
     );
   }
 
   return (
-    <EventCarousel>
-      <p role="status">{pending ? "Загружаем мероприятия…"
-        : events === null ? "Не удалось загрузить мероприятия." : "Мероприятий пока нет."}</p>
-      {events === null && (
-        <button type="button" disabled={pending} onClick={() => startTransition(() => router.refresh())}>Повторить запрос</button>
-      )}
-    </EventCarousel>
+    <>
+      <EventCarousel>
+        <p role="status">{pending ? "Загружаем мероприятия…"
+          : upcoming === null ? "Не удалось загрузить мероприятия." : "Мероприятий пока нет."}</p>
+        {upcoming === null && (
+          <button type="button" disabled={pending} onClick={() => startTransition(() => router.refresh())}>Повторить запрос</button>
+        )}
+      </EventCarousel>
+      {afisha}
+    </>
   );
 }

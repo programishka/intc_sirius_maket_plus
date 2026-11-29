@@ -1,33 +1,12 @@
 import type { EventCardData } from "./model";
 
-export type EventCategory = "business" | "science" | "tech" | "education" | "sport" | "neutral";
 export type EventStateTone = "cancelled" | "moved" | "open" | "soon" | "closed";
-
-const categoryByWord: Record<string, EventCategory> = {
-  бизнес: "business",
-  наука: "science",
-  технологии: "tech",
-  образование: "education",
-  спорт: "sport",
-};
-
-const categorySynonyms: Record<string, EventCategory> = {
-  ит: "tech",
-  предпринимательство: "business",
-  биомедицина: "science",
-};
 
 const registrationLines = {
   Открыта: { label: "Регистрация открыта", tone: "open" },
   Скоро: { label: "Регистрация скоро", tone: "soon" },
   Закрыта: { label: "Регистрация закрыта", tone: "closed" },
 } as const;
-
-/** Сводит свободное направление события к одному из пяти направлений UI kit по первому слову. */
-export function eventCategory(direction: string): EventCategory {
-  const firstWord = direction.trim().split(/[\s-]+/)[0].toLowerCase();
-  return categorySynonyms[firstWord] ?? categoryByWord[firstWord] ?? "neutral";
-}
 
 /** Единственная строка состояния карточки: отмена, затем перенос, затем статус регистрации. */
 export function eventStateLine(event: Pick<EventCardData, "event_status" | "registration_status">): { label: string; tone: EventStateTone } {

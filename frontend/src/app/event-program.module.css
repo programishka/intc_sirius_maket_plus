@@ -22,10 +22,40 @@
   z-index: 1;
   margin-top: calc(-1 * var(--overlap));
 }
+.afisha {
+  background: var(--color-surface);
+  box-shadow: 0 0 0 100vmax var(--color-surface);
+  clip-path: inset(0 -100vmax);
+  padding-top: clamp(28px, 4vw, 68px);
+}
+.afishaTitle {
+  margin: 0;
+  font-size: var(--text-display);
+  font-weight: 500;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+.afishaResults { transition: opacity .2s; }
+.afishaResults[aria-busy="true"] { opacity: .55; }
+.afishaStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding-block: clamp(40px, 6vw, 96px);
+  font-size: var(--text-body);
+  color: var(--color-text-secondary);
+}
+.afishaStatus p { margin: 0; }
+@media (max-width: 860px) {
+  .afishaTitle { font-size: clamp(36px, 9vw, var(--text-display)); }
+}
 @media (max-height: 600px) {
   .panel { top: min(0px, calc(50svh - var(--panel-height, 50svh))); }
 }
 @media (prefers-reduced-motion: reduce) {
   .program { --overlap: 0px; }
+  .afishaResults { transition: none; }
   .panel { position: static; }
 }

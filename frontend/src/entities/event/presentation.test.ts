@@ -1,37 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { canRegister, eventCategory, eventStateLine } from "./presentation.ts";
-
-describe("eventCategory", () => {
-  it("сводит направления демонабора к пяти направлениям UI kit", () => {
-    const expected: Record<string, string> = {
-      "Технологии и бизнес": "tech",
-      "Образование и ИИ": "education",
-      "Технологии и туризм": "tech",
-      "Бизнес и кооперация": "business",
-      "Наука и просвещение": "science",
-      "Технологии и наука": "tech",
-      "Предпринимательство": "business",
-      "ИТ и образование": "tech",
-      "Спорт и технологии": "sport",
-      "Биомедицина и фармацевтика": "science",
-      "Наука и инновации": "science",
-    };
-    for (const [direction, category] of Object.entries(expected)) {
-      assert.equal(eventCategory(direction), category, direction);
-    }
-  });
-
-  it("не зависит от регистра и пробелов по краям", () => {
-    assert.equal(eventCategory("  СПОРТ будущего"), "sport");
-    assert.equal(eventCategory("ит-решения"), "tech");
-  });
-
-  it("возвращает нейтральное направление для нераспознанного и пустого", () => {
-    assert.equal(eventCategory("Культура и искусство"), "neutral");
-    assert.equal(eventCategory(""), "neutral");
-  });
-});
+import { canRegister, eventStateLine } from "./presentation.ts";
 
 describe("eventStateLine", () => {
   it("ставит отмену выше переноса и регистрации", () => {

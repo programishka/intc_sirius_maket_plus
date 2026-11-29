@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { EventCardData } from "./model";
-import { canRegister, eventCategory, eventStateLine } from "./presentation";
+import { canRegister, eventStateLine } from "./presentation";
 import styles from "./event-card.module.css";
 
 /** Элементы карточки, которые экран может скрыть. Обязательные элементы сюда не входят. */
@@ -24,7 +24,7 @@ export function EventCard({ event, action, href, hide = [] }: {
   const state = eventStateLine(event);
 
   return (
-    <article className={styles.card} data-event-id={event.id} data-category={eventCategory(event.direction)}>
+    <article className={styles.card} data-event-id={event.id} data-category={event.category}>
       <CardCover event={event} direction={shows("direction")} price={shows("price")} />
       <div className={styles.body}>
         <CardWhen event={event} />

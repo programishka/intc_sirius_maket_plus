@@ -8,8 +8,9 @@ import styles from "./event-details.module.css";
 
 const moscow = { timeZone: "Europe/Moscow" } as const;
 const dayFormat = new Intl.DateTimeFormat("ru-RU", { ...moscow, day: "numeric", month: "long", year: "numeric" });
+const shortDayFormat = new Intl.DateTimeFormat("ru-RU", { ...moscow, day: "numeric", month: "long" });
 const timeFormat = new Intl.DateTimeFormat("ru-RU", { ...moscow, hour: "2-digit", minute: "2-digit" });
-const deadlineFormat = new Intl.DateTimeFormat("ru-RU", { timeZone: "UTC", day: "2-digit", month: "2-digit", year: "numeric" });
+const deadlineFormat = new Intl.DateTimeFormat("ru-RU", { timeZone: "UTC", day: "numeric", month: "long" });
 
 export function EventDetails({ event }: { event: EventDetailsData }) {
   const schedule = eventSchedule(event);
@@ -23,19 +24,24 @@ export function EventDetails({ event }: { event: EventDetailsData }) {
 
       <div className={styles.layout}>
         <aside className={styles.facts} aria-label="Сведения о мероприятии">
-          <dl>
-            <Fact label="Дата и время" tone="navy" value={schedule.dates} note={schedule.hours} />
-            <Fact label="Место проведения" tone="violet" value={joinDistinct(event.venue, event.city)} note={event.format} />
-            <Fact label="Для кого" tone="blue" value={event.audience} />
-            <Fact label="Участие" tone="warm" value={joinDistinct(event.access, event.price_type)} />
-          </dl>
-          <EventState event={event} />
-          {program.length > 0 && <section className={styles.programSection} aria-labelledby="event-program">
-            <h2 id="event-program" className={styles.label} data-tone="navy">Программа</h2>
-            <p className={styles.programHours}>{schedule.hours}</p>
-            <ol className={styles.program}>
+          <div className={styles.factsCard}>
+            <dl>
+              <Fact label="Дата" value={schedule.dates} note={schedule.hours} icon="calendar" />
+              <Fact label="Место проведения" value={joinDistinct(event.venue, event.city)} note={event.format} icon="location" />
+              <Fact label="Для кого" value={event.audience} />
+              <Fact label="Участие" value={joinDistinct(event.access, event.price_type)} />
+            </dl>
+            <EventState event={event} />
+          </div>
+          {program.length > 0 && <section className={`${styles.factsCard} ${styles.programSection}`} aria-labelledby="event-program">
+            <h2 id="event-program" className={styles.factLabel}>Программа</h2>
+            <p className={styles.programHours}>{schedule.programHours}</p>
+            <ol className={styles.program} role="list">
               {program.map((item, index) => (
-                <li key={index}><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{item}</li>
+                <li key={index}>
+                  <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                  <span>{item}</span>
+                </li>
               ))}
             </ol>
           </section>}
@@ -49,7 +55,7 @@ export function EventDetails({ event }: { event: EventDetailsData }) {
           {event.images.length > 1 && <EventGallery photos={event.images.slice(1)} title={event.title} />}
 
           <section className={styles.section} aria-labelledby="event-about">
-            <h2 id="event-about" className={styles.label} data-tone="navy">О событии</h2>
+            <h2 id="event-about" className={styles.label}>О событии</h2>
             {event.short_description && <p className={styles.lead}>{event.short_description}</p>}
             <Markdown className={styles.description}>{event.description_long || event.description}</Markdown>
           </section>
@@ -60,14 +66,27 @@ export function EventDetails({ event }: { event: EventDetailsData }) {
   );
 }
 
-type Tone = "navy" | "violet" | "blue" | "warm";
-
-function Fact({ label, tone, value, note }: { label: string; tone: Tone; value: string; note?: string }) {
+function Fact({ label, value, note, icon }: { label: string; value: string; note?: string; icon?: "calendar" | "location" }) {
   return (
     <div className={styles.fact}>
-      <dt className={styles.label} data-tone={tone}>{label}</dt>
+      <dt className={styles.factLabel}>{label}</dt>
       <dd>
-        <span className={styles.value}>{value}</span>
+        <span className={styles.value}>
+          {icon && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            {icon === "calendar" ? (
+              <>
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <path d="M3 8h18" />
+              </>
+            ) : (
+              <>
+                <path d="M21 9.5c0 5.3-9 13-9 13s-9-7.7-9-13a9 9 0 1 1 18 0Z" />
+                <circle cx="12" cy="9.5" r="3.2" />
+              </>
+            )}
+          </svg>}
+          <span>{value}</span>
+        </span>
         {note && <span className={styles.note}>{note}</span>}
       </dd>
     </div>
@@ -81,10 +100,11 @@ function EventState({ event }: { event: EventDetailsData }) {
   const deadline = event.registration_deadline;
   return (
     <div className={styles.state}>
+      <h2 className={styles.factLabel}>Регистрация</h2>
       {event.event_status === "Перенесено" && <span className={styles.badge}>Перенесено</span>}
       <p className={styles.registration}>
-        Регистрация {event.registration_status.toLowerCase()}
-        {deadline && <> · до <time dateTime={deadline}>{deadlineFormat.format(new Date(deadline))}</time></>}
+        {event.registration_status === "Открыта" && deadline ? "Приём заявок" : `Регистрация ${event.registration_status.toLowerCase()}`}
+        {deadline && <> до <time dateTime={deadline}>{deadlineFormat.format(new Date(deadline))}</time></>}
       </p>
       <div className={styles.action}><EventRegistrationAction event={event} /></div>
     </div>
@@ -95,9 +115,17 @@ function EventState({ event }: { event: EventDetailsData }) {
 function eventSchedule(event: EventDetailsData) {
   const start = new Date(event.starts_at);
   const end = new Date(event.ends_at);
+  const startTime = timeFormat.format(start);
+  const endTime = timeFormat.format(end);
+  const hours = `${startTime}–${endTime} МСК`;
+  const startDay = shortDayFormat.format(start).replaceAll(" ", "\u00a0");
+  const endDay = shortDayFormat.format(end).replaceAll(" ", "\u00a0");
   return {
     dates: dayFormat.formatRange(start, end).replace(/\s*г\.$/, ""),
-    hours: `${timeFormat.format(start)}–${timeFormat.format(end)} МСК`,
+    hours,
+    programHours: dayFormat.format(start) === dayFormat.format(end)
+      ? hours
+      : `${startDay} в\u00a0${startTime} — ${endDay} в\u00a0${endTime} МСК`,
   };
 }
 
