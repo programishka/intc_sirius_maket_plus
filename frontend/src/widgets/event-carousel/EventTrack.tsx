@@ -4,6 +4,9 @@ import { eventPagePath, type EventCardData } from "../../entities/event/model";
 import { EventRegistrationAction } from "../../features/event-registration/EventRegistrationDialog";
 import styles from "./carousel.module.css";
 
+// В карусели карточка облегчённая: подробности остаются в расписании и на странице события.
+const carouselHiddenParts = ["description", "audience", "participation"] as const;
+
 function slotStyle(offset: number): CSSProperties {
   const distance = Math.abs(offset);
   const near = Math.min(1, distance);
@@ -79,7 +82,7 @@ export function EventTrack({ events }: { events: EventCardData[] }) {
           return (
             <div key={slot} aria-hidden={offset !== 0} className={styles.slot} style={slotStyle(offset + drag)}>
               <EventCard event={event} action={offset === 0 && <EventRegistrationAction event={event} />}
-                href={offset === 0 ? eventPagePath(event.id) : undefined} />
+                href={offset === 0 ? eventPagePath(event.id) : undefined} hide={carouselHiddenParts} />
             </div>
           );
         })}

@@ -2,10 +2,50 @@
   box-sizing: border-box;
 }
 :root {
+  /* UI kit афиши: палитра */
+  --color-canvas: #f9f7ff;
+  --color-surface: #ffffff;
+  --color-text: #130e29;
+  --color-accent: #433b97;
+  --color-text-secondary: #6e6c7d;
+  --color-surface-soft: #f1eff8;
+  --color-border: #e4e1ee;
+
+  /* Строка состояния события (контраст на белом не ниже 4.5:1) */
+  --color-state-open: #17803b;
+  --color-state-soon: var(--color-accent);
+  --color-state-closed: var(--color-text-secondary);
+  --color-state-moved: #a06600;
+  --color-state-cancelled: #c33c3d;
+
+  /* Плашки формата */
+  --color-format-offline: #ffd8e4;
+  --color-format-online: #ccffc9;
+  --color-format-hybrid: #dbd7ff;
+
+  /* Направления */
+  --color-category-business: #cfb783;
+  --color-category-science: #0275b5;
+  --color-category-tech: #801955;
+  --color-category-education: #ffd13c;
+  --color-category-sport: #f52335;
+  --color-category-neutral: var(--color-text-secondary);
+
+  /* Типографика Rubik */
+  --text-display: 60px;
+  --text-title: 30px;
+  --text-body: 20px;
+  --text-meta: 14px;
+  --text-label: 12px;
+
+  /* Геометрия */
+  --radius-card: 20px;
+  --radius-pill: 999px;
+
   color-scheme: light;
   font-family: "Rubik", Arial, sans-serif;
-  color: #1e282c;
-  background: #f8f8f4;
+  color: var(--color-text);
+  background: var(--color-canvas);
 }
 /* Full-width section backgrounds use 100vw, which includes a classic scrollbar. clip keeps sticky working;
    html takes the viewport value, so body clips by itself instead of handing its value to the viewport. */
@@ -35,7 +75,7 @@ main {
 }
 .eyebrow {
   margin: 0;
-  color: #4e5b60;
+  color: var(--color-text-secondary);
   font-size: 14px;
 }
 h1 {
@@ -47,7 +87,7 @@ h1 {
 }
 .connection {
   margin-top: auto;
-  border-top: 1px solid #ccd1cc;
+  border-top: 1px solid var(--color-border);
   padding-top: 21px;
 }
 h2 {
@@ -75,42 +115,43 @@ h2 {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #a77820;
+  background: var(--color-state-moved);
 }
 [data-state="ready"] .light {
-  background: #28815b;
+  background: var(--color-state-open);
 }
 [data-state="offline"] .light {
-  background: #c83e32;
+  background: var(--color-state-cancelled);
 }
 button {
-  background: #fff;
-  border: 1px solid #bbc3c3;
-  color: #223239;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
   padding: 9px 13px;
   font: inherit;
   font-size: 13px;
-  border-radius: 5px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
 }
 button:hover:not(:disabled) {
-  border-color: #234dd0;
-  color: #234dd0;
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 button:disabled {
   opacity: 0.62;
   cursor: wait;
 }
 :focus-visible {
-  outline: 2px solid #234dd0;
+  outline: 2px solid var(--color-accent);
   outline-offset: 4px;
 }
 .endpoint {
-  color: #44596d;
+  color: var(--color-text-secondary);
   font-size: 12px;
   text-underline-offset: 3px;
 }
 .visual {
+  /* Декоративный фон макета: цвета вне UI kit. */
   min-height: clamp(390px, 58vh, 680px);
   display: grid;
   place-items: center;

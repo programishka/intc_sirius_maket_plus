@@ -5,6 +5,7 @@ import * as Form from "@radix-ui/react-form";
 import * as Popover from "@radix-ui/react-popover";
 import { useRef, useState } from "react";
 import type { EventCardData } from "../../entities/event/model";
+import { canRegister, registrationUrl } from "../../entities/event/presentation";
 import styles from "./registration.module.css";
 
 const fields = [
@@ -101,14 +102,10 @@ export function EventRegistrationDialog({ event }: { event: EventCardData }) {
 }
 
 export function EventRegistrationAction({ event }: { event: EventCardData }) {
-  if (event.registration_status !== "Открыта") return null;
+  if (!canRegister(event)) return null;
 
-  if (event.registration_url) {
-    const url = URL.parse(event.registration_url);
-    if (url?.protocol === "https:" || url?.protocol === "http:") {
-      return <a href={url.href} aria-label={`Регистрация на мероприятие «${event.title}»`}>Регистрация</a>;
-    }
-  }
+  const url = registrationUrl(event);
+  if (url) return <a href={url.href} aria-label={`Регистрация на мероприятие «${event.title}»`}>Регистрация</a>;
 
-  return event.is_demo ? <EventRegistrationDialog event={event} /> : null;
+  return <EventRegistrationDialog event={event} />;
 }

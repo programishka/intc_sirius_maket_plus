@@ -1,5 +1,5 @@
 .masthead {
-  --masthead-control-color: #6e6d7e;
+  --masthead-control-color: var(--color-text-secondary);
   --masthead-control-size: clamp(16px, 1.55vw, 22px);
 
   display: grid;
@@ -10,8 +10,8 @@
   min-height: 108px;
   margin-inline: auto;
   padding-inline: clamp(22px, 3.7vw, 56px);
-  border-radius: 0 0 24px 24px;
-  background: #fff;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--color-surface);
 }
 
 .logo {
@@ -39,7 +39,7 @@
   white-space: nowrap;
 }
 
-.navigation a:hover { color: #234dd0; }
+.navigation a:hover { color: var(--color-accent); }
 
 @media (max-width: 760px) {
   .masthead {

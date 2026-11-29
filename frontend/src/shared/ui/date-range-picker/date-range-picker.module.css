@@ -4,15 +4,15 @@
   max-height: var(--radix-popover-content-available-height);
   overflow: auto;
   padding: 12px;
-  border: 1px solid #ccd1cc;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 6px 24px #1e282c24;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: 0 6px 24px rgb(19 14 41 / 14%);
 }
 
 .content .calendar {
-  --rdp-accent-color: #234dd0;
-  --rdp-accent-background-color: #edf1ff;
+  --rdp-accent-color: var(--color-accent);
+  --rdp-accent-background-color: var(--color-surface-soft);
   --rdp-day-width: clamp(34px, 11vw, 44px);
   --rdp-day-height: var(--rdp-day-width);
   --rdp-day_button-width: calc(var(--rdp-day-width) - 2px);
@@ -39,7 +39,7 @@
   gap: 8px;
   margin-top: 8px;
   padding-top: 10px;
-  border-top: 1px solid #ccd1cc;
+  border-top: 1px solid var(--color-border);
 }
 
 .actions button:disabled {

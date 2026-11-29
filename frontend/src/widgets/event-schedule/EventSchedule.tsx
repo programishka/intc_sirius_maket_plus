@@ -1,5 +1,5 @@
-import type { EventCardData } from "../../entities/event/model";
-import { ScheduleCard } from "../../entities/event/ScheduleCard";
+import { EventCard } from "../../entities/event/EventCard";
+import { eventPagePath, type EventCardData } from "../../entities/event/model";
 import { EventRegistrationAction } from "../../features/event-registration/EventRegistrationDialog";
 import styles from "./schedule.module.css";
 
@@ -30,7 +30,7 @@ export function EventSchedule({ events }: { events: EventCardData[] }) {
         {row.map(event => (
           <div key={event.id} className={styles.entry}>
             <ScheduleDate startsAt={event.starts_at} className={styles.mobileDate} />
-            <ScheduleCard event={event} registrationAction={<EventRegistrationAction event={event} />} />
+            <EventCard event={event} action={<EventRegistrationAction event={event} />} href={eventPagePath(event.id)} />
           </div>
         ))}
       </div>

@@ -2,17 +2,17 @@
 
 ## 1. Подготовка
 
-- [ ] 1.1 Закоммитить утверждённые артефакты change `add-ui-kit-event-card` (proposal, design, specs, tasks, meta) отдельным коммитом до изменений кода. Проверка: `git log -1 --stat` показывает только файлы `openspec/changes/add-ui-kit-event-card/`.
-- [ ] 1.2 Убедиться, что предпосылки из design (раздел Context) совпадают с кодом: `add-event-details-page` в архиве, у `EventCard` есть проп `href`, ссылка в названии помечена `data-event-link`, `EventTrack` передаёт `href` только центральной карточке. Проверка: если хоть что-то не совпадает, остановиться и сообщить пользователю до правок кода.
+- [x] 1.1 Закоммитить утверждённые артефакты change `add-ui-kit-event-card` (proposal, design, specs, tasks, meta) отдельным коммитом до изменений кода. Проверка: `git log -1 --stat` показывает только файлы `openspec/changes/add-ui-kit-event-card/`.
+- [x] 1.2 Убедиться, что предпосылки из design (раздел Context) совпадают с кодом: `add-event-details-page` в архиве, у `EventCard` есть проп `href`, ссылка в названии помечена `data-event-link`, `EventTrack` передаёт `href` только центральной карточке. Проверка: если хоть что-то не совпадает, остановиться и сообщить пользователю до правок кода. Итог: код совпадает с design; `add-event-details-page` выполнен (16/16), но не заархивирован — владелец решил начать без архива и перепроверить при расхождениях.
 
 ## 2. Токены темы
 
-- [ ] 2.1 Объявить в `:root` файла `src/app/globals.css` все переменные из таблицы design (решение 1): палитру, состояния, форматы, направления, шрифты, радиусы. Перевести на них фон страницы, основной текст, фокус-рамку и базовую кнопку в `globals.css`. Проверка: `npm run typecheck` и `npm run build` проходят. В Playwright на 1440 px фон главной `#F9F7FF`, текст `#130E29`, фокус по Tab обведён акцентом `#433B97`.
+- [x] 2.1 Объявить в `:root` файла `src/app/globals.css` все переменные из таблицы design (решение 1): палитру, состояния, форматы, направления, шрифты, радиусы. Перевести на них фон страницы, основной текст, фокус-рамку и базовую кнопку в `globals.css`. Проверка: `npm run typecheck` и `npm run build` проходят. В Playwright на 1440 px фон главной `#F9F7FF`, текст `#130E29`, фокус по Tab обведён акцентом `#433B97`.
 
 ## 3. Правила карточки
 
-- [ ] 3.1 Создать `src/entities/event/presentation.ts` с функциями `eventCategory`, `eventStateLine` и `canRegister` по design (решение 2). Перевести `EventRegistrationAction` в `features/event-registration` на `canRegister`, поведение фичи не меняется. Проверка: `npm run typecheck`. На главной кнопка регистрации у тех же событий, что до правки.
-- [ ] 3.2 Добавить `presentation.test.ts` и скрипт `npm test` (`node --test`). Тесты покрывают:
+- [x] 3.1 Создать `src/entities/event/presentation.ts` с функциями `eventCategory`, `eventStateLine` и `canRegister` по design (решение 2). Перевести `EventRegistrationAction` в `features/event-registration` на `canRegister`, поведение фичи не меняется. Проверка: `npm run typecheck`. На главной кнопка регистрации у тех же событий, что до правки.
+- [x] 3.2 Добавить `presentation.test.ts` и скрипт `npm test` (`node --test`). Тесты покрывают:
   - все 11 направлений демонабора, включая синонимы «ИТ», «Предпринимательство», «Биомедицина»;
   - регистр букв и нераспознанное направление (`neutral`);
   - приоритет строки состояния: отменено, перенесено, открыта, скоро, закрыта;
@@ -22,7 +22,7 @@
 
 ## 4. Новая карточка
 
-- [ ] 4.1 Переписать `src/entities/event/EventCard.tsx` и `event-card.module.css` по spec `event-card` и design (решения 3 и 4):
+- [x] 4.1 Переписать `src/entities/event/EventCard.tsx` и `event-card.module.css` по spec `event-card` и design (решения 3 и 4):
   - фото с тегом и стоимостью, светлое тело, кромка по `data-category`;
   - строка состояния по `data-tone`, плашка формата по `data-format`;
   - сведения об участии (аудитория, условия, срок регистрации);
@@ -31,14 +31,14 @@
   - container queries для шрифтов.
 
   Удалить `EventPoster` и вариант `compact`. Проверка: `npm run typecheck`. Визуальная проверка — в задачах 4.2 и 4.3.
-- [ ] 4.2 Перевести расписание на новую карточку: `EventSchedule` рендерит `EventCard` с `href` и без `hide`. Удалить `ScheduleCard.tsx` и `schedule-card.module.css`, ограничение ширины 320 px перенести в `schedule.module.css`. Проверка в Playwright на 1440 px и 390 px:
+- [x] 4.2 Перевести расписание на новую карточку: `EventSchedule` рендерит `EventCard` с `href` и без `hide`. Удалить `ScheduleCard.tsx` и `schedule-card.module.css`, ограничение ширины 320 px перенести в `schedule.module.css`. Проверка в Playwright на 1440 px и 390 px:
   - «Сириус Инновации»: полный состав и кнопка «Регистрация» открывает форму с клавиатуры;
   - «Хакатон Старт»: кромка жёлтая, «Регистрация закрыта» серая, «Подробнее» ведёт на `/events/02`;
   - «Ctrl+Vibe»: только «Событие перенесено» янтарная, кромка как у Технологий;
   - «Технологии будущего», «Конференция…», «Сириус Инновации»: плашки «Гибрид», «Онлайн», «Офлайн» нужных цветов;
   - крупная дата меняется с рядом, как раньше;
   - нет горизонтальной прокрутки на 390 px.
-- [ ] 4.3 Перевести карусель на новую карточку: `EventTrack` передаёт `hide={["description", "audience", "participation"]}`, `href` по-прежнему только центральной. Проверка в Playwright на 1440 px и 390 px:
+- [x] 4.3 Перевести карусель на новую карточку: `EventTrack` передаёт `hide={["description", "audience", "participation"]}`, `href` по-прежнему только центральной. Проверка в Playwright на 1440 px и 390 px:
   - у «Ctrl+Vibe» в центре «Событие перенесено» и «Подробнее», описания нет;
   - Tab доходит до «Подробнее» и названия только у центральной карточки;
   - свайп и перетаскивание мышью, начатые на «Подробнее», перелистывают без перехода;
@@ -46,8 +46,8 @@
 
 ## 5. Токены в остальных модулях
 
-- [ ] 5.1 Заменить hex и радиусы на токены по таблице design (решение 5) в модулях главной и регистрации: `app/*.module.css`, `features/**`, `widgets/event-carousel`, `widgets/event-schedule`, `widgets/site-footer`, `shared/ui/date-range-picker`. Проверка: `grep -E "#[0-9a-fA-F]{3,8}"` по этим файлам находит только цвета, помеченные комментарием как декоративные. `npm run build` проходит. В Playwright форма регистрации, выбор периода и подвал читаемы, фокус виден.
-- [ ] 5.2 То же для модулей страницы события: `widgets/event-details`, `widgets/site-header`, `shared/ui/markdown`. Проверка: тот же `grep`. В Playwright на 1440 px и 390 px `/events/09`, `/events/08` и `/events/12` открываются, факты, разделы Markdown и программа читаемы, вход в аккаунт в шапке работает.
+- [x] 5.1 Заменить hex и радиусы на токены по таблице design (решение 5) в модулях главной и регистрации: `app/*.module.css`, `features/**`, `widgets/event-carousel`, `widgets/event-schedule`, `widgets/site-footer`, `shared/ui/date-range-picker`. Проверка: `grep -E "#[0-9a-fA-F]{3,8}"` по этим файлам находит только цвета, помеченные комментарием как декоративные. `npm run build` проходит. В Playwright форма регистрации, выбор периода и подвал читаемы, фокус виден.
+- [x] 5.2 То же для модулей страницы события: `widgets/event-details`, `widgets/site-header`, `shared/ui/markdown`. Проверка: тот же `grep`. В Playwright на 1440 px и 390 px `/events/09`, `/events/08` и `/events/12` открываются, факты, разделы Markdown и программа читаемы, вход в аккаунт в шапке работает.
 
 ## 6. Независимое ревью
 

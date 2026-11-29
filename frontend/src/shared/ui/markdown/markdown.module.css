@@ -1,5 +1,5 @@
 .markdown {
-  color: #1e282c;
+  color: var(--color-text);
   font-size: 16px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -18,7 +18,7 @@
 .markdown h4 {
   margin: 16px 0 6px;
   padding-top: 12px;
-  border-top: 1px solid #e2e5e1;
+  border-top: 1px solid var(--color-border);
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -30,34 +30,34 @@
 .markdown ul,
 .markdown ol { padding-left: 1.3em; }
 .markdown li + li { margin-top: 4px; }
-.markdown li::marker { color: #2d2463; }
+.markdown li::marker { color: var(--color-accent); }
 
-.markdown hr { margin: 16px 0; border: 0; border-top: 1px solid #e2e5e1; }
+.markdown hr { margin: 16px 0; border: 0; border-top: 1px solid var(--color-border); }
 
 .markdown a {
-  color: #2d2463;
+  color: var(--color-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.markdown a:hover { color: #234dd0; }
-.markdown a:focus-visible { outline: 2px solid #234dd0; outline-offset: 2px; border-radius: 2px; }
+.markdown a:hover { color: var(--color-accent); }
+.markdown a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 2px; }
 
 .markdown blockquote {
   padding: 2px 0 2px 14px;
-  border-left: 3px solid #ece9ff;
-  color: #4e5b60;
+  border-left: 3px solid var(--color-surface-soft);
+  color: var(--color-text-secondary);
 }
 
 .markdown code {
   padding: 1px 5px;
   border-radius: 6px;
-  background: #f2f1ec;
+  background: var(--color-surface-soft);
   font-size: 0.92em;
 }
-.markdown pre { padding: 12px 14px; border-radius: 12px; background: #f2f1ec; overflow-x: auto; }
+.markdown pre { padding: 12px 14px; border-radius: 12px; background: var(--color-surface-soft); overflow-x: auto; }
 .markdown pre code { padding: 0; background: none; }
 
 .markdown table { display: block; max-width: 100%; margin: 0 0 12px; border-collapse: collapse; overflow-x: auto; }
 .markdown th,
-.markdown td { padding: 6px 10px; border-bottom: 1px solid #e2e5e1; text-align: left; vertical-align: top; }
+.markdown td { padding: 6px 10px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }
 .markdown th { font-weight: 600; }

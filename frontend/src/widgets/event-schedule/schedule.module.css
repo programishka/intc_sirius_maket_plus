@@ -1,8 +1,8 @@
 .schedule {
   position: relative;
   padding-block: clamp(28px, 4vw, 68px);
-  background: #fff;
-  box-shadow: 0 0 0 100vmax #fff;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 100vmax var(--color-surface);
   clip-path: inset(0 -100vmax);
 }
 .row {
@@ -12,6 +12,7 @@
   padding-bottom: clamp(44px, 6vw, 92px);
 }
 .row:last-child { padding-bottom: 0; }
+.entry { max-width: 320px; }
 .rowDate, .mobileDate {
   display: flex;
   align-items: flex-start;
@@ -23,7 +24,7 @@
   font-weight: 600;
   line-height: 1;
   letter-spacing: -.05em;
-  color: #101010;
+  color: var(--color-text);
   font-variant-numeric: tabular-nums;
 }
 .weekday {
@@ -35,5 +36,5 @@
   .row { display: block; padding-bottom: 0; }
   .rowDate { display: none; }
   .entry { width: min(100%, 320px); margin-inline: auto; padding-bottom: 40px; }
-  .mobileDate { display: flex; top: 0; z-index: 1; background: #fff; padding: 10px 0; }
+  .mobileDate { display: flex; top: 0; z-index: 1; background: var(--color-surface); padding: 10px 0; }
 }

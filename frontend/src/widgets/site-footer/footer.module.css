@@ -1,6 +1,7 @@
 .footer {
+  /* Декоративный тёмный фон подвала: в UI kit не описан. */
   background: #102232;
-  color: #fff;
+  color: var(--color-surface);
   font-size: clamp(14px, 1.15vw, 16px);
   line-height: 1.5;
 }
@@ -16,6 +17,7 @@
 }
 
 .legal { align-self: end; }
+/* Приглушённый текст на тёмном фоне подвала вне UI kit. */
 .legal p { margin: 18px 0 0; color: #aeb7c1; }
 
 .footer h2 {
@@ -46,8 +48,8 @@ button.privacyLink {
   text-align: start;
 }
 
-.footer a:hover, button.privacyLink:hover:not(:disabled) { color: #fff; text-decoration: underline; }
-.footer :focus-visible { outline-color: #fff; }
+.footer a:hover, button.privacyLink:hover:not(:disabled) { color: var(--color-surface); text-decoration: underline; }
+.footer :focus-visible { outline-color: var(--color-surface); }
 .social { display: inline-flex; margin-top: 8px; }
 .social img { display: block; }
 .ministry { display: block; width: min(100%, 272px); height: auto; }
@@ -67,8 +69,8 @@ button.privacyLink {
   position: relative;
   width: min(100%, 450px);
   padding: 28px;
-  border-radius: 20px;
-  background: #fff;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
   line-height: 1.5;
 }
 
