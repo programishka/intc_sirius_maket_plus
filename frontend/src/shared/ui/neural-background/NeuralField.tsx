@@ -89,7 +89,8 @@ function createField(nodeCount: number) {
     return seed / 4294967296;
   }
   const nodes = Array.from({ length: nodeCount }, (_, index) => ({
-    sx: random() * 1.1 - 0.55,
+    // Каждая полоса ширины получает узел со случайным смещением, в том числе у краёв.
+    sx: (index + random()) / nodeCount * 1.1 - 0.55,
     sy: random() * 1.1 - 0.55,
     z: index % 3 === 0 ? (random() - 0.5) * 1.8 : random() * 9 - 4.8,
     phase: random() * Math.PI * 2,

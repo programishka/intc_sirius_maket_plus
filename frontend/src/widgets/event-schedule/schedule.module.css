@@ -1,9 +1,14 @@
 .schedule {
   position: relative;
+  isolation: isolate;
   padding-block: clamp(28px, 4vw, 68px);
+}
+.schedule::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
   background: var(--color-surface);
-  box-shadow: 0 0 0 100vmax var(--color-surface);
-  clip-path: inset(0 -100vmax);
 }
 .row {
   display: grid;

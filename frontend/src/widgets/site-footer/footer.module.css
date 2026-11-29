@@ -1,4 +1,6 @@
 .footer {
+  position: relative;
+  isolation: isolate;
   /* Декоративный тёмный фон подвала: в UI kit не описан. */
   background: #102232;
   color: var(--color-surface);

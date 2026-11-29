@@ -1,9 +1,11 @@
+import { NeuralBackground } from "../../shared/ui/neural-background/NeuralBackground";
 import { PrivacyInfo } from "./PrivacyInfo";
 import styles from "./footer.module.css";
 
 export function SiteFooter() {
   return (
     <footer className={styles.footer}>
+      <NeuralBackground />
       <div className={styles.inner}>
         <div className={styles.legal}>
           <PrivacyInfo />
