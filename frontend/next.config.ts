@@ -6,10 +6,14 @@ const config: NextConfig = {
   turbopack: { root: process.cwd() },
   async rewrites() {
     const backend = process.env.DJANGO_INTERNAL_URL || "http://127.0.0.1:8000";
-    return ["me", "login", "logout"].map(action => ({
+    const auth = ["me", "login", "logout"].map(action => ({
       source: `/api/auth/${action}`,
       destination: new URL(`/api/auth/${action}/`, backend).href,
     }));
+    return [...auth, {
+      source: "/api/events/:id/registrations",
+      destination: new URL("/api/events/:id/registrations/", backend).href,
+    }];
   },
 };
 export default config;

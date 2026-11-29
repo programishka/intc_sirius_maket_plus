@@ -6,6 +6,8 @@ import * as Popover from "@radix-ui/react-popover";
 import { useRef, useState } from "react";
 import type { EventCardData } from "../../entities/event/model";
 import { canRegister, registrationUrl } from "../../entities/event/presentation";
+import { requestSession } from "../../entities/user/session";
+import { fieldError, type FieldErrors } from "./validation";
 import styles from "./registration.module.css";
 
 const fields = [
@@ -16,22 +18,15 @@ const fields = [
   { name: "category", label: "Категория", placeholder: "Введите категорию", hint: "Например, студент, резидент или представитель компании." },
 ] as const;
 
-function isBlank(value: string) {
-  return value !== "" && value.trim() === "";
-}
-
-function isInvalidPhone(value: string) {
-  const digits = value.replace(/\D/g, "");
-  return !/^\+?[\d\s()-]+$/.test(value.trim()) || digits.length < 7 || digits.length > 15;
-}
-
-function RegistrationField({ field }: { field: typeof fields[number] }) {
+function RegistrationField({ field, error, busy, onEdit }: {
+  field: typeof fields[number]; error?: string; busy: boolean; onEdit: () => void;
+}) {
   const { name, label, placeholder, hint } = field;
   const type = name === "email" ? "email" : name === "phone" ? "tel" : "text";
   const helpLabel = `Подсказка для поля «${label}»`;
 
   return (
-    <Form.Field className={styles.field} name={name}>
+    <Form.Field className={styles.field} name={name} serverInvalid={Boolean(error)}>
       <div className={styles.fieldHeading}>
         <Form.Label>{label}<span aria-hidden="true">*</span></Form.Label>
         <Popover.Root>
@@ -41,33 +36,83 @@ function RegistrationField({ field }: { field: typeof fields[number] }) {
           </Popover.Content>
         </Popover.Root>
       </div>
-      <Form.Control className={styles.input} type={type} placeholder={placeholder} required />
-      <Form.Message className={styles.error} match="valueMissing">Заполните это поле.</Form.Message>
-      {type === "text" && <Form.Message className={styles.error} match={isBlank}>Заполните это поле.</Form.Message>}
-      {type === "email" && <Form.Message className={styles.error} match="typeMismatch">Проверьте адрес электронной почты.</Form.Message>}
-      {type === "tel" && <Form.Message className={styles.error} match={isInvalidPhone}>Введите номер от 7 до 15 цифр.</Form.Message>}
+      <Form.Control className={styles.input} type={type} placeholder={placeholder} required readOnly={busy} onChange={onEdit} />
+      {error && <Form.Message className={styles.error} role="alert">{error}</Form.Message>}
     </Form.Field>
   );
 }
 
-function RegistrationForm() {
+function RegistrationForm({ eventId }: { eventId: string }) {
   const [completed, setCompleted] = useState(false);
+
+  const [errors, setErrors] = useState<FieldErrors>({});
+
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    setMessage("");
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const invalid: FieldErrors = {};
+    for (const { name } of fields) {
+      const error = fieldError(name, String(data.get(name) ?? ""));
+      if (error) invalid[name] = error;
+    }
+    setErrors(invalid);
+    const first = Object.keys(invalid)[0];
+    if (first) {
+      (form.elements.namedItem(first) as HTMLInputElement)?.focus();
+      return;
+    }
+    setBusy(true);
+    try {
+      const { csrfToken } = await requestSession("me");
+      const response = await fetch(`/api/events/${encodeURIComponent(eventId)}/registrations`, {
+        method: "POST", credentials: "same-origin", signal: AbortSignal.timeout(10000),
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+        body: JSON.stringify(Object.fromEntries(data)),
+      });
+      const result = await response.json();
+      if (response.status === 201 && result.status === "accepted") {
+        setCompleted(true);
+      } else if (response.status === 400 && result.errors) {
+        const invalid: FieldErrors = {};
+        for (const { name } of fields) {
+          const error = result.errors[name]?.[0];
+          if (typeof error === "string") invalid[name] = error;
+        }
+        setErrors(invalid);
+        (form.elements.namedItem(Object.keys(invalid)[0]) as HTMLInputElement | null)?.focus();
+      } else {
+        setMessage(result.error || "Не удалось отправить заявку. Попробуйте ещё раз.");
+      }
+    } catch {
+      setMessage("Не удалось связаться с сервером. Попробуйте ещё раз.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   if (completed) {
     return (
       <div className={styles.confirmation}>
-        <p role="status" tabIndex={-1} ref={node => { node?.focus(); }}>Демонстрационная форма заполнена.</p>
+        <p role="status" tabIndex={-1} ref={node => { node?.focus(); }}>Заявка принята</p>
         <Dialog.Close type="button" className={styles.primary}>Готово</Dialog.Close>
       </div>
     );
   }
 
   return (
-    <Form.Root autoComplete="off" onSubmit={event => { event.preventDefault(); setCompleted(true); }}>
+    <Form.Root noValidate onSubmit={submit}>
       <div className={styles.fields}>
-        {fields.map(field => <RegistrationField key={field.name} field={field} />)}
+        {fields.map(field => <RegistrationField key={field.name} field={field} busy={busy} error={errors[field.name]}
+          onEdit={() => setErrors(current => ({ ...current, [field.name]: undefined }))} />)}
       </div>
-      <Form.Submit className={styles.primary}>Регистрация</Form.Submit>
+      {message && <p className={styles.error} role="alert">{message}</p>}
+      <Form.Submit className={styles.primary} disabled={busy}>{busy ? "Отправляем…" : "Регистрация"}</Form.Submit>
     </Form.Root>
   );
 }
@@ -92,8 +137,8 @@ export function EventRegistrationDialog({ event }: { event: EventCardData }) {
               <div><dt>Участие</dt><dd>{event.access}</dd></div>
               <div><dt>Регистрация</dt><dd>Открыта{deadline && <> до <time dateTime={deadline}>{deadline.split("-").reverse().join(".")}</time></>}</dd></div>
             </dl>
-            <Dialog.Description className={styles.description}>Демонстрационная форма. Используйте вымышленные данные.</Dialog.Description>
-            <RegistrationForm />
+            <Dialog.Description className={styles.description}>Заполните все поля, чтобы отправить заявку организатору мероприятия.</Dialog.Description>
+            <RegistrationForm eventId={event.id} />
           </Dialog.Content>
         </Dialog.Overlay>
       </Dialog.Portal>

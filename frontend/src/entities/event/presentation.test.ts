@@ -55,7 +55,7 @@ describe("eventStateLine", () => {
 });
 
 describe("canRegister", () => {
-  const open = { registration_status: "Открыта" as const, registration_url: "", is_demo: false };
+  const open = { event_status: "Запланировано" as const, registration_status: "Открыта" as const, registration_url: "", is_demo: false };
 
   it("разрешает открытую регистрацию по HTTP(S)-ссылке", () => {
     assert.equal(canRegister({ ...open, registration_url: "https://example.org/reg" }), true);
@@ -65,16 +65,21 @@ describe("canRegister", () => {
   it("не разрешает недействительную ссылку у обычного события", () => {
     assert.equal(canRegister({ ...open, registration_url: "javascript:alert(1)" }), false);
     assert.equal(canRegister({ ...open, registration_url: "не ссылка" }), false);
-    assert.equal(canRegister(open), false);
+
   });
 
-  it("разрешает демонстрационную форму у демособытия без ссылки", () => {
-    assert.equal(canRegister({ ...open, is_demo: true }), true);
+  it("разрешает форму сайта с пустой ссылкой для обычных и демособытий", () => {
+    const demo = { ...open, is_demo: true };
+    assert.equal(canRegister(open), true);
+    assert.equal(canRegister(demo), true);
+    assert.equal(canRegister({ ...open, event_status: "Перенесено" }), true);
+    assert.equal(canRegister({ ...open, event_status: "Отменено" }), false);
+    assert.equal(canRegister({ ...open, event_status: "Завершено" }), false);
   });
 
   it("не разрешает закрытую и скорую регистрацию даже со ссылкой", () => {
     const url = "https://example.org/reg";
-    assert.equal(canRegister({ ...open, registration_status: "Закрыта", registration_url: url, is_demo: true }), false);
+    assert.equal(canRegister({ ...open, registration_status: "Закрыта", registration_url: url }), false);
     assert.equal(canRegister({ ...open, registration_status: "Скоро", registration_url: url }), false);
   });
 });

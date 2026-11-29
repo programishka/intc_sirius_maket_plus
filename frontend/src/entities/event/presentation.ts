@@ -42,7 +42,8 @@ export function registrationUrl(event: Pick<EventCardData, "registration_url">):
   return url && (url.protocol === "https:" || url.protocol === "http:") ? url : null;
 }
 
-/** Можно ли зарегистрироваться прямо с карточки: по ссылке или через демонстрационную форму. */
-export function canRegister(event: Pick<EventCardData, "registration_status" | "registration_url" | "is_demo">): boolean {
-  return event.registration_status === "Открыта" && (registrationUrl(event) !== null || event.is_demo);
+export function canRegister(event: Pick<EventCardData, "registration_status" | "registration_url" | "event_status">): boolean {
+  return event.registration_status === "Открыта"
+    && (event.event_status === "Запланировано" || event.event_status === "Перенесено")
+    && (!event.registration_url || registrationUrl(event) !== null);
 }

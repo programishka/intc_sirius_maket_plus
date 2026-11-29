@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.db import models
@@ -63,3 +64,26 @@ class Event(models.Model):
     is_demo = models.BooleanField()
     images = models.JSONField(default=list, blank=True, validators=[validate_images])
     promo_image = models.CharField(max_length=2048, blank=True, validators=[validate_image_url])
+
+
+class EventRegistration(models.Model):
+    event = models.ForeignKey(Event, verbose_name="Мероприятие", on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Аккаунт", null=True, blank=True,
+                             on_delete=models.SET_NULL)
+    first_name = models.CharField("Имя", max_length=100)
+    last_name = models.CharField("Фамилия", max_length=100)
+    email = models.EmailField("Электронная почта")
+    phone = models.TextField("Телефон")
+    category = models.CharField("Категория участника", max_length=100)
+    created_at = models.DateTimeField("Дата подачи", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "заявка"
+        verbose_name_plural = "заявки"
+        constraints = [
+            models.UniqueConstraint(models.F("event"), models.functions.Lower("email"),
+                                    name="event_registration_email_unique"),
+        ]
+
+    def __str__(self):
+        return f"{self.last_name} {self.first_name}"

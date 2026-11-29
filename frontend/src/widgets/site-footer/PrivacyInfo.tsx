@@ -12,7 +12,7 @@ export function PrivacyInfo() {
           <Dialog.Content className={styles.dialog}>
             <Dialog.Title className={styles.title}>Обработка персональных данных</Dialog.Title>
             <Dialog.Description className={styles.description}>
-              Демонстрационная форма регистрации проверяет введённые данные в браузере.
+              При подаче заявки сайт сохраняет имя, фамилию, электронную почту, телефон и категорию участника. Эти данные доступны организатору мероприятия.
               По вопросам обработки персональных данных можно обратиться в ИНТЦ «Сириус».
             </Dialog.Description>
             <a href="mailto:info@intc-sirius.ru">info@intc-sirius.ru</a>
