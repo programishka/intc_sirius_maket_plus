@@ -1,4 +1,5 @@
-export type EventCategoryColor = "business" | "science" | "tech" | "education" | "sport" | "neutral";
+export const eventCategoryColors = ["business", "science", "tech", "education", "sport", "neutral"] as const;
+export type EventCategoryColor = (typeof eventCategoryColors)[number];
 
 export interface EventCategory {
   slug: string;

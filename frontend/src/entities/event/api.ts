@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { emptyEventFilter, eventFilterSearchParams, fixedFilterValues, type EventFilter, type FilterOptions } from "./filter";
-import type { EventCardData, EventCategory, EventDetailsData } from "./model";
+import { eventCategoryColors, type EventCardData, type EventCategory, type EventDetailsData } from "./model";
 
 const apiBase = () => process.env.DJANGO_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
@@ -38,14 +38,22 @@ export async function fetchEventCategories(): Promise<EventCategory[]> {
     const url = new URL("/api/event-categories/", apiBase());
     const response = await fetch(url, { signal: AbortSignal.timeout(10000), cache: "no-store" });
     if (response.ok) {
-      const categories = await response.json();
-      if (Array.isArray(categories)) return categories;
+      const categories: unknown = await response.json();
+      if (Array.isArray(categories) && categories.every(isEventCategory)) return categories;
     }
     console.error("Не удалось загрузить справочник категорий", response.status);
   } catch (error) {
     console.error("Не удалось загрузить справочник категорий", error);
   }
   return [];
+}
+
+function isEventCategory(value: unknown): value is EventCategory {
+  if (typeof value !== "object" || value === null) return false;
+  const { slug, name, color } = value as Record<string, unknown>;
+  return typeof slug === "string" && slug.length > 0
+    && typeof name === "string" && name.length > 0
+    && eventCategoryColors.some(option => option === color);
 }
 
 export type EventLoadResult =
