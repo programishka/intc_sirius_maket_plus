@@ -1,7 +1,16 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from threading import Barrier
+from unittest import skipUnless
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.contrib.auth.models import Permission
+from django.contrib.admin.utils import quote as admin_quote
+from django.db import connection, connections
+from django.test import Client, TestCase, TransactionTestCase
+
+from events.admin import EventAdmin
 
 from events.models import Event
 
@@ -82,6 +91,26 @@ class EventFormTests(AdminTestCase):
         self.assertContains(page, "forum-2027")
         self.assertContains(page, "http://localhost:3000/events/forum-2027")
 
+    def test_reserved_characters_in_public_event_link(self):
+        self.client.post(f"{LIST_URL}add/", form_data(source_id="форум#1?"))
+        page = self.client.get(change_url(admin_quote("форум#1?")))
+        self.assertContains(page, "/events/%D1%84%D0%BE%D1%80%D1%83%D0%BC%231%3F")
+
+    def test_path_segments_rejected_at_source_id_field(self):
+        for source_id in ("day/1", ".", ".."):
+            with self.subTest(source_id=source_id):
+                response = self.client.post(f"{LIST_URL}add/", form_data(source_id=source_id))
+                self.assertIn("source_id", response.context["adminform"].form.errors)
+        self.assertFalse(Event.objects.exists())
+
+    def test_generated_id_collision_retries_without_overwriting(self):
+        self.client.post(f"{LIST_URL}add/", form_data(source_id="admin-00000001", title="Первое"))
+        with patch("events.admin.secrets.token_hex", side_effect=["00000001", "00000002"]):
+            response = self.client.post(f"{LIST_URL}add/", form_data(title="Второе"))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Event.objects.get(pk="admin-00000001").title, "Первое")
+        self.assertEqual(Event.objects.get(pk="admin-00000002").title, "Второе")
+
     def test_end_before_start_is_rejected_at_end_field(self):
         response = self.client.post(f"{LIST_URL}add/", form_data(ends_at_1="11:00"))
         self.assertEqual(response.status_code, 200)
@@ -97,9 +126,9 @@ class EventFormTests(AdminTestCase):
         self.assertContains(self.client.get(change_url("pics")), "/event-covers/a.webp\nhttps://example.org/b.jpg")
 
     def test_bad_image_address_is_rejected_and_input_kept(self):
-        response = self.client.post(f"{LIST_URL}add/", form_data(images="/ok.webp\nftp://x/1.png"))
+        response = self.client.post(f"{LIST_URL}add/", form_data(images="/ok.webp\n\nftp://x/1.png"))
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Строка 2", response.context["adminform"].form.errors["images"][0])
+        self.assertIn("Строка 3", response.context["adminform"].form.errors["images"][0])
         self.assertContains(response, "ftp://x/1.png")
         self.assertFalse(Event.objects.exists())
 
@@ -112,6 +141,35 @@ class EventFormTests(AdminTestCase):
         self.assertEqual(event["event_status"], "Перенесено")
         self.assertEqual(datetime.fromisoformat(event["starts_at"]), datetime.fromisoformat("2026-12-10T12:00:00+03:00"))
         self.assertEqual(datetime.fromisoformat(event["ends_at"]), datetime.fromisoformat("2026-12-10T14:00:00+03:00"))
+
+
+@skipUnless(connection.vendor == "postgresql", "Проверка параллельных транзакций PostgreSQL")
+class ConcurrentEventCreationTests(TransactionTestCase):
+    def test_concurrent_manual_id_shows_error_and_keeps_first_event(self):
+        staff = get_user_model().objects.create_superuser("organizer")
+        clients = [Client(), Client()]
+        for client in clients:
+            client.force_login(staff)
+        ready_to_insert = Barrier(2, timeout=10)
+        save_model = EventAdmin.save_model
+
+        def synchronized_save(admin, request, obj, form, change):
+            ready_to_insert.wait()
+            save_model(admin, request, obj, form, change)
+
+        def submit(client, title):
+            try:
+                response = client.post(f"{LIST_URL}add/", form_data(source_id="forum", title=title))
+                if response.status_code == 200:
+                    self.assertContains(response, 'class="form-row errors field-source_id"')
+                return response.status_code, title
+            finally:
+                connections.close_all()
+
+        with patch.object(EventAdmin, "save_model", synchronized_save), ThreadPoolExecutor(2) as pool:
+            results = dict(pool.map(submit, clients, ["Первое название", "Второе название"]))
+        self.assertEqual(set(results), {200, 302})
+        self.assertEqual(Event.objects.get(pk="forum").title, results[302])
 
 
 class EventListTests(AdminTestCase):
@@ -153,6 +211,27 @@ class EventActionTests(AdminTestCase):
 
     def run_action(self, action, *ids):
         return self.client.post(LIST_URL, {"action": action, "_selected_action": ids}, follow=True)
+
+    def test_list_offers_actions_for_staff_permissions(self):
+        updates = {"mark_moved", "mark_finished", "cancel", "close_registration"}
+        cases = (
+            ((), set()),
+            (("change_event",), updates),
+            (("add_event",), {"copy"}),
+            (("change_event", "add_event"), updates | {"copy"}),
+        )
+        for index, (permissions, expected) in enumerate(cases):
+            with self.subTest(permissions=permissions):
+                staff = get_user_model().objects.create_user(f"staff-{index}", is_staff=True)
+                staff.user_permissions.set(Permission.objects.filter(
+                    content_type__app_label="events", codename__in=("view_event", *permissions),
+                ))
+                self.client.force_login(staff)
+                page = self.client.get(LIST_URL)
+                self.assertEqual(page.status_code, 200)
+                form = page.context["action_form"]
+                choices = {key for key, _ in form.fields["action"].choices if key} if form else set()
+                self.assertEqual(choices, expected)
 
     def test_cancel_several_events(self):
         response = self.run_action("cancel", "01", "03")

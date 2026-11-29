@@ -34,6 +34,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sirius-local}
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-sirius-development-only}
       DJANGO_ALLOWED_HOSTS: backend,${DJANGO_ALLOWED_HOSTS:-localhost}
+      DJANGO_SITE_URL: ${DJANGO_SITE_URL:-http://localhost:3000}
       DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
       DJANGO_SECURE_COOKIES: ${DJANGO_SECURE_COOKIES:-false}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
