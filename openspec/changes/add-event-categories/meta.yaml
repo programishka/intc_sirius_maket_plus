@@ -1,0 +1,5 @@
+status: draft     # draft | ready | in_progress | failed | postponed | cancelled
+priority: 100     # меньше — раньше
+depends_on:
+  - add-event-filter-panel  # меняет его требования «Категория события» и «Вкладки направлений», переводит его categories.py и фильтр на справочник
+  - add-event-admin         # добавляет категорию в его EventAdmin и меняет требование «Список мероприятий»
