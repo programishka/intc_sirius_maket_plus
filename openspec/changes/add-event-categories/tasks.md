@@ -25,6 +25,6 @@
 
 - [x] 6.1 Пройден openspec verify (skill openspec-verify-change) без критических замечаний; верхнеуровневые функции изменённого кода проверены на правила читаемости из operations.apply.guidance, нарушения исправлены.
 - [x] 6.2 Независимое ревью пройдено — исполнитель запускает свежего субагента openspec-reviewer (не выполнявшего apply), тот проверяет код и тесты против proposal, specs и design; не более 4 кругов, итог каждого круга записан в review.md change.
-- [ ] 6.3 Замечания ревью исправлены и проверены следующим кругом ревью; неисправленные после 4-го круга остаются в review.md, задача остаётся открытой.
-- [ ] 6.4 Выполнены `openspec validate --strict` и проверки проекта: тесты backend, `makemigrations --check`, `npm run typecheck`, `npm run build`.
+- [x] 6.3 Замечания ревью исправлены и проверены следующим кругом ревью; неисправленные после 4-го круга остаются в review.md, задача остаётся открытой.
+- [x] 6.4 Выполнены `openspec validate --strict` и проверки проекта: тесты backend, `makemigrations --check`, `npm run typecheck`, `npm run build`.
 - [ ] 6.5 Delta specs синхронизированы в основные specs (skill openspec-sync-specs) — только когда все остальные задачи отмечены.
