@@ -1,0 +1,38 @@
+services:
+  backend:
+    environment:
+      DJANGO_ALLOWED_HOSTS: backend,${DJANGO_ALLOWED_HOSTS:-localhost},${SITE_HOST:-z333.ru}
+      DJANGO_SITE_URL: https://${SITE_HOST:-z333.ru}
+      DJANGO_CSRF_TRUSTED_ORIGINS: https://${SITE_HOST:-z333.ru},${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      DJANGO_SECURE_COOKIES: "true"
+
+  frontend:
+    build:
+      target: production
+      args:
+        DJANGO_INTERNAL_URL: ${DJANGO_INTERNAL_URL:-http://backend:8000}
+        NEXT_PUBLIC_API_URL: https://${SITE_HOST:-z333.ru}
+    environment:
+      NEXT_PUBLIC_API_URL: https://${SITE_HOST:-z333.ru}
+    volumes: !reset []
+
+  caddy:
+    image: caddy:2.11.9
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    environment:
+      SITE_HOST: ${SITE_HOST:-z333.ru}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

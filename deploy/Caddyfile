@@ -1,0 +1,20 @@
+{
+	# При подключении по IP клиенты могут не отправлять SNI.
+	default_sni {$SITE_HOST}
+}
+
+{$SITE_HOST} {
+	tls {
+		issuer acme {
+			profile shortlived
+		}
+	}
+
+	handle /api/health/ {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
