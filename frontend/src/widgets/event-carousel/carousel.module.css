@@ -22,11 +22,12 @@
 }
 .slot { grid-area: 1 / 1; width: min(432px, 88%); transition: transform 380ms cubic-bezier(.22,.78,.26,1); }
 .stage[data-scrollable="true"] { touch-action: pan-y pinch-zoom; cursor: grab; user-select: none; }
-.stage[data-dragging="true"] { cursor: grabbing; }
+.stage[data-scrollable="true"] .slot[aria-hidden="true"] { cursor: pointer; }
+.stage[data-dragging="true"], .stage[data-scrollable="true"][data-dragging="true"] .slot { cursor: grabbing; }
 .stage[data-dragging="true"] .slot { transition: none; }
 .controls { display: flex; justify-content: center; align-items: center; gap: 18px; margin: 4px 0 14px; }
 .controls span { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
-.controls button { border-radius: 50%; width: 44px; height: 44px; padding: 0; font-size: 22px; }
+.controls button { display: grid; place-items: center; border-radius: 50%; width: 44px; height: 44px; padding: 0; }
 @media (max-height: 760px) {
   .stage { padding-block: 20px 12px; }
 }
